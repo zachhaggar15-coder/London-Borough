@@ -124,6 +124,24 @@ export default function CompareIndexPage() {
             </p>
           </header>
 
+          <section aria-labelledby="commute-compare-heading" className="mb-10 rounded-lg border border-slate-800 bg-slate-900 p-5">
+            <h2 id="commute-compare-heading" className="text-lg font-semibold">
+              Choosing around your commute?
+            </h2>
+            <p className="mt-2 max-w-3xl text-slate-300">
+              If you work near London Bridge, start with three areas that trade
+              off rent and travel time. Then compare two places side by side.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <Link href="/commute/london-bridge#london-bridge-shortlist" className="text-emerald-300 underline underline-offset-4">
+                London Bridge commute shortlist
+              </Link>
+              <Link href="/compare/bermondsey-vs-greenwich" className="text-emerald-300 underline underline-offset-4">
+                Compare Bermondsey and Greenwich
+              </Link>
+            </div>
+          </section>
+
           <section className="grid gap-4 sm:grid-cols-3 mb-14">
             {[
               ["Rent", "1-bed and 2-bed monthly rent comparisons"],
