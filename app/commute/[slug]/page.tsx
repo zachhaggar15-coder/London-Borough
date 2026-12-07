@@ -9,6 +9,36 @@ import {
 import { CONTENT_YEAR } from "@/lib/site-config";
 import { COMMUTE_EDITORIAL } from "@/lib/data/editorial/commute";
 
+import { NEIGHBOURHOODS } from "@/lib/data/neighbourhoods";
+import { rentProfileFor } from "@/lib/rent";
+
+const LONDON_BRIDGE_SHORTLIST = [
+  {
+    id: "bermondsey",
+    reason: "Best if you want the shortest trip",
+    route: "One stop west on the Jubilee line from Bermondsey, no changes. If you live on the west side of the neighbourhood, compare the walk with the Tube.",
+    timetable: "https://tfl.gov.uk/tube/stop/940GZZLUBMY/bermondsey-underground-station/?lineId=jubilee",
+  },
+  {
+    id: "greenwich",
+    reason: "Best for a direct train and green space",
+    route: "Direct National Rail from Greenwich, no changes. Check the time from your actual address to Greenwich station, not just the faster time on the train.",
+    timetable: "https://www.southeasternrailway.co.uk/trains/greenwich-to-london-bridge",
+  },
+  {
+    id: "tooting",
+    reason: "Best of these three for a lower one-bed rent",
+    route: "Northern line from Tooting Broadway or Tooting Bec. Take a Bank-branch train for a direct ride; a Charing Cross-branch train does not stop at London Bridge.",
+    timetable: "https://tfl.gov.uk/tube/timetable/northern",
+  },
+];
+
+const shortlistCurrency = new Intl.NumberFormat("en-GB", {
+  style: "currency",
+  currency: "GBP",
+  maximumFractionDigits: 0,
+});
+
 type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
@@ -195,6 +225,78 @@ export default async function CommutePage({ params }: Props) {
               </Link>
             </p>
           </header>
+
+          {slug === "london-bridge" && (
+            <section aria-labelledby="london-bridge-shortlist" className="mb-12">
+              <h2 id="london-bridge-shortlist" className="text-2xl font-semibold">
+                Three areas to shortlist for London Bridge
+              </h2>
+              <p className="mt-2 max-w-3xl text-slate-300">
+                Start with Bermondsey for the shortest trip, Greenwich for a
+                direct train and a park, or Tooting if a lower one-bed rent
+                matters more than a shorter journey.
+              </p>
+              <div className="mt-5 grid gap-4 md:grid-cols-3">
+                {LONDON_BRIDGE_SHORTLIST.map((pick) => {
+                  const area = NEIGHBOURHOODS.find((n) => n.id === pick.id);
+                  const timed = allTimedNeighbourhoods.find((n) => n.id === pick.id);
+                  if (!area || !timed) return null;
+                  const rent = rentProfileFor(area);
+                  return (
+                    <article key={pick.id} className="rounded-lg border border-slate-800 bg-slate-900 p-5">
+                      <h3 className="text-lg font-semibold">
+                        <Link href={`/neighbourhoods/${pick.id}`} className="text-emerald-300 hover:underline">
+                          {area.name}
+                        </Link>
+                      </h3>
+                      <p className="mt-1 text-sm text-slate-300">{pick.reason}</p>
+                      <dl className="my-4 space-y-2 text-sm">
+                        <div className="flex flex-wrap justify-between gap-x-3">
+                          <dt className="text-slate-300">Commute estimate</dt>
+                          <dd className="font-medium">About {timed.minutes} min</dd>
+                        </div>
+                        <div className="flex flex-wrap justify-between gap-x-3">
+                          <dt className="text-slate-300">Room / month</dt>
+                          <dd className="font-medium">
+                            {shortlistCurrency.format(rent.houseShareLowerEndGbp)}–
+                            {shortlistCurrency.format(rent.flatShareUpperEndGbp)}
+                          </dd>
+                        </div>
+                        <div className="flex flex-wrap justify-between gap-x-3">
+                          <dt className="text-slate-300">One-bed / month</dt>
+                          <dd className="font-medium">{shortlistCurrency.format(rent.oneBedFlatGbp)}</dd>
+                        </div>
+                      </dl>
+                      <p className="text-sm leading-relaxed text-slate-300">{pick.route}</p>
+                      <a href={pick.timetable} className="mt-3 inline-block text-sm text-emerald-300 hover:underline">
+                        {area.name} route and timetable
+                      </a>
+                    </article>
+                  );
+                })}
+              </div>
+              <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-300">
+                Room bands and one-bed figures are planning estimates from our{" "}
+                <Link href="/methodology" className="text-emerald-300 hover:underline">
+                  rent model
+                </Link>
+                , not live listings. The commute estimates are not door-to-door:
+                check your weekday departure time, walks at both ends, waits and
+                the station exit nearest your workplace.
+              </p>
+              <nav aria-label="Compare London Bridge commuter areas" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                <Link href="/compare/bermondsey-vs-greenwich" className="text-emerald-300 underline underline-offset-4">
+                  Bermondsey vs Greenwich
+                </Link>
+                <Link href="/compare/bermondsey-vs-borough" className="text-emerald-300 underline underline-offset-4">
+                  Bermondsey vs Borough
+                </Link>
+                <Link href="/compare" className="text-emerald-300 underline underline-offset-4">
+                  See all London area comparisons
+                </Link>
+              </nav>
+            </section>
+          )}
 
           {editorial.length > 0 && (
             <section className="mb-12 max-w-3xl">
