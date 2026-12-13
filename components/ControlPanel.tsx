@@ -35,7 +35,8 @@ import {
   RENT_BASIS_OPTIONS,
   rentBasisLabel,
 } from "@/lib/rent";
-import { markFinderStarted } from "@/lib/analytics";
+import { LONDON_SCENARIO } from "@/lib/london-scenario";
+import { ANALYTICS_EVENTS, markFinderStarted, trackEvent } from "@/lib/analytics";
 
 export default function ControlPanel() {
   const cityData = useCityData();
@@ -113,8 +114,43 @@ export default function ControlPanel() {
         )
       : null);
 
+  const exampleIsApplied = cityData.city.id === "london" &&
+    query.destination?.id === LONDON_SCENARIO.destinationA &&
+    query.maxCommuteMinutes === LONDON_SCENARIO.cap &&
+    query.monthlyRentBudgetGbp === LONDON_SCENARIO.budget &&
+    query.rentBasis === LONDON_SCENARIO.rentBasis;
+
+  function applyLondonExample() {
+    const destination = destinations.find((item) => item.id === LONDON_SCENARIO.destinationA);
+    if (!destination) return;
+    setDestination(destination);
+    setMaxCommute(LONDON_SCENARIO.cap);
+    setRentBudget(LONDON_SCENARIO.budget);
+    setRentBasis(LONDON_SCENARIO.rentBasis);
+    setSalary(null); setPersonality("balanced"); clearLifestyleWeights();
+    setShowRentOverride(true);
+    markFinderStarted(cityData.city.id, { surface: "finder_example" });
+    trackEvent(ANALYTICS_EVENTS.finderExampleLoaded, { city: "london", surface: "finder" });
+  }
+
+  function clearLondonFilters() {
+    setDestination(null); setMaxCommute(45); setSalary(null); setRentBudget(null);
+    setRentBasis("houseShareLowerEnd"); setPersonality("balanced"); clearLifestyleWeights();
+    setRentBudgetShareOfTakeHome(0.35); setShowRentOverride(false);
+    setSearchInput(""); setSearchResults(null); setSearchError(null);
+  }
+
   return (
     <div className="space-y-5 border-b border-slate-800 px-5 py-4">
+      {cityData.city.id === "london" && (
+        <div className="rounded-lg border border-slate-700 bg-slate-900 p-3 text-sm">
+          <p className="text-slate-300">{exampleIsApplied ? "Fictional example applied:" : "Try a fictional example:"} Marylebone, 35 minutes, £950 per room.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={applyLondonExample} className="min-h-11 rounded border border-emerald-800 px-3 text-emerald-200">Load example</button>
+            <button type="button" onClick={clearLondonFilters} className="min-h-11 rounded border border-slate-700 px-3 text-slate-200">Clear filters</button>
+          </div>
+        </div>
+      )}
       {/* 1. Destination */}
       <Field
         label="Destination"
@@ -133,7 +169,7 @@ export default function ControlPanel() {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder={labels.destinationPlaceholder}
-              className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+              className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-base focus:border-sky-500 focus:outline-none sm:text-sm"
               autoComplete="off"
             />
             <button
@@ -207,7 +243,7 @@ export default function ControlPanel() {
                 });
               }
             }}
-            className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+            className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-base focus:border-sky-500 focus:outline-none sm:text-sm"
           >
             {isCustomDestination && (
               <option value="" disabled>
@@ -245,7 +281,6 @@ export default function ControlPanel() {
             setMaxCommute(minutes);
             markFinderStarted(cityData.city.id, {
               field: "max_commute",
-              value: minutes,
             });
           }}
           className="w-full"
@@ -278,15 +313,14 @@ export default function ControlPanel() {
               setSalary(e.target.value === "" ? null : parseInt(e.target.value, 10));
               markFinderStarted(cityData.city.id, {
                 field: "salary_present",
-                value: e.target.value !== "",
               });
             }}
             placeholder="50000"
-            className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+            className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-base focus:border-sky-500 focus:outline-none sm:text-sm"
           />
         </div>
 
-        {!showRentOverride ? (
+        {!showRentOverride && query.monthlyRentBudgetGbp == null ? (
           <button
             type="button"
             onClick={() => setShowRentOverride(true)}
@@ -306,14 +340,14 @@ export default function ControlPanel() {
                 onChange={(e) => {
                   const budget =
                     e.target.value === "" ? null : parseInt(e.target.value, 10);
+                  setShowRentOverride(true);
                   setRentBudget(budget);
                   markFinderStarted(cityData.city.id, {
                     field: "rent_budget",
-                    value: budget == null ? "cleared" : "set",
                   });
                 }}
                 placeholder="override /mo"
-                className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 text-base focus:border-sky-500 focus:outline-none sm:text-sm"
               />
               <button
                 type="button"
@@ -338,10 +372,9 @@ export default function ControlPanel() {
             setRentBasis(e.target.value as RentBasis);
             markFinderStarted(cityData.city.id, {
               field: "rent_basis",
-              value: e.target.value,
             });
           }}
-          className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+          className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-base focus:border-sky-500 focus:outline-none sm:text-sm"
         >
           {RENT_BASIS_OPTIONS.map((basis) => (
             <option key={basis} value={basis}>
@@ -371,7 +404,6 @@ export default function ControlPanel() {
                   setPersonality(isActive ? null : p.key);
                   markFinderStarted(cityData.city.id, {
                     field: "personality",
-                    value: isActive ? "cleared" : p.key,
                   });
                 }}
                 className={[
@@ -418,7 +450,6 @@ export default function ControlPanel() {
                   setRentBudgetShareOfTakeHome(share);
                   markFinderStarted(cityData.city.id, {
                     field: "rent_budget_share",
-                    value: Math.round(share * 100),
                   });
                 }}
                 className="w-full"

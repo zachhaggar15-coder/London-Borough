@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useStore } from "@/lib/store";
@@ -25,6 +25,14 @@ import {
  * controls as the first paint, and the map arrives a beat later into a
  * reserved box, so nothing shifts.
  */
+const desktopMedia = "(min-width: 768px)";
+function subscribeToDesktop(onChange: () => void) {
+  const media = window.matchMedia(desktopMedia);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+const desktopSnapshot = () => window.matchMedia(desktopMedia).matches;
+const desktopServerSnapshot = () => false;
 const Map = dynamic(() => import("@/components/Map"), {
   ssr: false,
   loading: () => (
@@ -62,6 +70,10 @@ function FinderShell({ cityData }: { cityData: CityData }) {
   const setShortlist = useStore((s) => s.setShortlist);
   const isPanelCollapsed = useStore((s) => s.isPanelCollapsed);
   const togglePanelCollapsed = useStore((s) => s.togglePanelCollapsed);
+  const setPanelCollapsed = useStore((s) => s.setPanelCollapsed);
+  const isDesktop = useSyncExternalStore(subscribeToDesktop, desktopSnapshot, desktopServerSnapshot);
+  const [mobileMap, setMobileMap] = useState(false);
+  const mapActive = isDesktop || mobileMap;
 
   // Point the shared store at this city before anything reads from it.
   // Runs during render rather than in an effect so the first paint never
@@ -75,7 +87,7 @@ function FinderShell({ cityData }: { cityData: CityData }) {
     const params = new URLSearchParams(window.location.search);
     const compared = (params.get("compare") ?? "")
       .split(",")
-      .filter((id) => Boolean(cityData.neighbourhoodsById[id]))
+      .filter((id) => Object.hasOwn(cityData.neighbourhoodsById, id))
       .slice(0, 4);
     if (compared.length >= 1) setShortlist(compared);
   }, [city.id, cityData.neighbourhoodsById, setShortlist]);
@@ -130,8 +142,9 @@ function FinderShell({ cityData }: { cityData: CityData }) {
   ]);
 
   useEffect(() => {
-    if (!destination) {
+    if (!destination || !mapActive) {
       setIsochrone(null);
+      setLoadingIsochrone(false);
       return;
     }
     let cancelled = false;
@@ -154,6 +167,7 @@ function FinderShell({ cityData }: { cityData: CityData }) {
     destination,
     maxCommuteMinutes,
     commute,
+    mapActive,
     fetchIsochrone,
     setIsochrone,
     setLoadingIsochrone,
@@ -161,14 +175,20 @@ function FinderShell({ cityData }: { cityData: CityData }) {
 
   return (
     <main className="flex h-full w-full flex-col md:flex-row">
+      <nav aria-label="Finder view" className="flex shrink-0 gap-2 border-b border-slate-800 bg-slate-950 px-4 py-2 md:hidden">
+        <button type="button" aria-pressed={!mobileMap} onClick={() => { setMobileMap(false); setPanelCollapsed(false); }}
+          className="min-h-11 rounded-md border border-slate-700 px-3 text-sm aria-pressed:bg-sky-900">Filters &amp; results</button>
+        <button type="button" aria-pressed={mobileMap} onClick={() => setMobileMap(true)}
+          className="min-h-11 rounded-md border border-slate-700 px-3 text-sm aria-pressed:bg-sky-900">Show map</button>
+      </nav>
       {/*
         The sidebar collapses so the map can take the whole frame. Done by
         conditionally rendering rather than by animating a width: the map
         has to resize either way, and an unmounted panel is one fewer
         subscriber re-scoring 57 areas on every slider drag.
       */}
-      {!isPanelCollapsed && (
-        <aside className="order-2 flex h-[45%] w-full min-w-0 flex-col border-t border-slate-800 bg-slate-950 md:order-1 md:h-full md:w-[380px] md:min-w-[380px] md:border-r md:border-t-0">
+      {(!isDesktop || !isPanelCollapsed) && (
+        <aside className={`${mobileMap ? "hidden md:flex" : "flex"} min-h-0 w-full min-w-0 flex-1 flex-col border-slate-800 bg-slate-950 md:w-[380px] md:min-w-[380px] md:flex-none md:border-r`}>
           <header className="border-b border-slate-800 px-5 py-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -183,7 +203,7 @@ function FinderShell({ cityData }: { cityData: CityData }) {
                 type="button"
                 onClick={togglePanelCollapsed}
                 aria-expanded="true"
-                className="shrink-0 rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
+                className="hidden shrink-0 rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-300 transition-colors hover:border-slate-500 hover:text-white md:block"
               >
                 Hide list
               </button>
@@ -218,6 +238,7 @@ function FinderShell({ cityData }: { cityData: CityData }) {
           </header>
           <div className="flex-1 overflow-y-auto">
             <ControlPanel />
+            {!mapActive && <DetailDrawer inline />}
             <ResultsSummaryPanel />
             <NeighbourhoodList />
             <ShortlistPanel />
@@ -225,10 +246,10 @@ function FinderShell({ cityData }: { cityData: CityData }) {
         </aside>
       )}
 
-      <section className="relative order-1 min-h-[55%] flex-1 md:order-2 md:min-h-0">
+      {mapActive && <section className="relative min-h-0 flex-1">
         <Map />
         <DetailDrawer />
-        {isPanelCollapsed && (
+        {isDesktop && isPanelCollapsed && (
           <button
             type="button"
             onClick={togglePanelCollapsed}
@@ -238,7 +259,7 @@ function FinderShell({ cityData }: { cityData: CityData }) {
             Show list
           </button>
         )}
-      </section>
+      </section>}
     </main>
   );
 }

@@ -89,3 +89,22 @@ a moving checklist. Activate only a directly useful rental search, broadband,
 removals, or utilities provider. Each active link needs a plain-English
 commercial disclosure, a current destination, and a manual click-through check.
 Do not activate a provider just because an affiliate programme exists.
+
+## London December decision-tool events
+
+The public share link contains area slugs and rent category only. Historical
+London links are redirected to an area-only URL without reusing personal
+inputs. The recipient pages are not in the sitemap and use noindex.
+
+After analytics acceptance (and only with GA4 configured), the December
+tools can emit:
+- `cost_comparison_completed`: both monthly-cost options validated and totals shown.
+- `viewing_checklist_print_opened`: a visitor opened the print dialog, not necessarily a completed print or PDF.
+- `finder_example_loaded`: a visitor loaded the public fictional finder example.
+- `finder_filter_relaxed`: a visitor chose a single suggested filter change; only the filter category is recorded.
+- `results_shared`: native share resolved or clipboard copy succeeded; not proof the recipient opened the link.
+
+Do not include numbers typed into forms, destinations, coordinates, budget,
+salary, the previous URL or free text. Page-view URLs omit queries and fragments.
+The weekly portfolio review should use Search Console and these action counts
+only when the data was captured; missing instrumentation is not zero engagement.

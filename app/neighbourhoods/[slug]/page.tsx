@@ -17,9 +17,11 @@ import { NEIGHBOURHOOD_PROFILES } from "@/lib/data/neighbourhood-profiles";
 import {
   RENT_MARKET_REVIEW_AS_OF,
   RENT_MARKET_SOURCE_DETAILS,
-  RENT_MARKET_SOURCES,
 } from "@/lib/data/rent-market";
 import { provenanceLabel } from "@/lib/provenance";
+import { rentEvidenceFor, VERIFIED_LINE_CHECK_DATE, VERIFIED_LINE_OPTIONS } from "@/lib/london-roadmap";
+import { selectedRentGbp } from "@/lib/rent";
+import { gbp } from "@/lib/affordability";
 import { CONTENT_YEAR } from "@/lib/site-config";
 import { councilTaxForBorough, formatPounds } from "@/lib/council-tax";
 import { COUNCIL_TAX_YEAR } from "@/lib/data/council-tax";
@@ -117,6 +119,11 @@ export default async function NeighbourhoodPage({ params }: Props) {
   // Typical room-in-a-share cost, so the page answers the sharer's budget
   // question alongside the one- and two-bed figures.
   const roomRent = roomRentFor(n);
+  const rentScope = rentEvidenceFor(slug, "houseShareLowerEnd");
+  const starterRoom = selectedRentGbp(n, "houseShareLowerEnd");
+  const verifiedRoute = ["kilburn", "wood-green"].includes(slug)
+    ? VERIFIED_LINE_OPTIONS.find((option) => option.area === slug)
+    : null;
 
   // "Is it expensive?" — rent vs the London-wide median across tracked areas.
   const { oneBed: londonMedianOneBed, count: trackedCount } = londonRentMedians();
@@ -344,13 +351,25 @@ export default async function NeighbourhoodPage({ params }: Props) {
             ))}
           </section>
 
+          {verifiedRoute && (
+            <section className="mb-12 rounded-lg border border-slate-700 bg-slate-900 p-5">
+              <h2 className="text-xl font-semibold">A room budget and a route to check</h2>
+              <p className="mt-2 text-sm text-slate-300">Lower-band room: around {gbp(starterRoom)} per room/month. {rentScope?.scope}, reviewed {rentScope?.checked}; not a live quote or a promise about bills.</p>
+              <p className="mt-2 text-sm text-slate-300">
+                Route example: {verifiedRoute.from} to {verifiedRoute.to} on the {verifiedRoute.instructions}, no changes on this option.
+                Stop-to-stop service checked {VERIFIED_LINE_CHECK_DATE}; verify walking, waiting and disruption separately.
+                {" "}<a href={verifiedRoute.sources[0].url} className="text-emerald-300 underline">{verifiedRoute.sources[0].name}</a>
+              </p>
+            </section>
+          )}
+
           {/* Data provenance line */}
           <p className="-mt-8 mb-12 text-xs text-slate-500">
-            Rent data as of{" "}
+            Modelled area rents, not live listings. Room inputs reviewed{" "}
             <time dateTime={RENT_MARKET_REVIEW_AS_OF}>
               {RENT_MARKET_REVIEW_AS_OF}
             </time>
-            , sourced from {RENT_MARKET_SOURCES[1]}.{" "}
+            . {rentScope?.scope}. Whole-home model: {provenanceLabel(n.rent)}.{" "}
             <Link
               href="/methodology"
               className="text-slate-400 hover:text-white underline transition-colors"
@@ -445,7 +464,7 @@ export default async function NeighbourhoodPage({ params }: Props) {
             </h2>
             <p className="text-sm text-slate-400 mb-6">
               Estimated typical commute times to major London destinations by
-              public transport. Exact routes and interchange patterns can vary
+              public transport. The London model was reviewed {COMMUTE_MODEL_REVIEW_AS_OF}; each row distinguishes reviewed matrix from distance-based estimates. Exact routes and interchange patterns can vary
               by time of day.
             </p>
             <div className="overflow-x-auto">
@@ -456,8 +475,8 @@ export default async function NeighbourhoodPage({ params }: Props) {
                     <th className="pb-3 font-medium text-right">
                       Commute time
                     </th>
-                    <th className="pb-3 font-medium text-right hidden sm:table-cell">
-                      Notes
+                    <th className="pb-3 font-medium text-right">
+                      Estimate source
                     </th>
                   </tr>
                 </thead>
@@ -480,7 +499,7 @@ export default async function NeighbourhoodPage({ params }: Props) {
                           ~{c.minutes} min
                         </span>
                       </td>
-                      <td className="py-3 text-right text-slate-500 text-xs hidden sm:table-cell">
+                      <td className="py-3 text-right text-slate-500 text-xs">
                         {c.sourceLabel}
                       </td>
                     </tr>

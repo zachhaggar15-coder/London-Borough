@@ -14,6 +14,7 @@
 
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
+import { ANALYTICS_EVENTS, trackEvent } from "@/lib/analytics";
 import { scoreAll } from "@/lib/scoring";
 import NeighbourhoodCard from "@/components/NeighbourhoodCard";
 import { useCityData } from "@/components/CityDataProvider";
@@ -23,9 +24,10 @@ const TOP_N_OPTIONS = [5, 10, 20];
 export default function NeighbourhoodList() {
   const query = useStore((s) => s.query);
   const commute = useStore((s) => s.commute);
-  const { neighbourhoods, scoringAdapters } = useCityData();
+  const { neighbourhoods, scoringAdapters, city } = useCityData();
   const selected = useStore((s) => s.selectedNeighbourhoodId);
   const selectNeighbourhood = useStore((s) => s.selectNeighbourhood);
+  const setMaxCommute = useStore((s) => s.setMaxCommute);
   const topN = useStore((s) => s.topN);
   const setTopN = useStore((s) => s.setTopN);
 
@@ -41,6 +43,14 @@ export default function NeighbourhoodList() {
 
   const visible = showAll ? included : included.slice(0, topN);
   const hiddenCount = Math.max(0, included.length - topN);
+
+  function openArea(id: string) {
+    selectNeighbourhood(id);
+    // In list-only mode the details sit above results, not on the map.
+    if (!window.matchMedia("(min-width: 768px)").matches) {
+      requestAnimationFrame(() => document.getElementById("mobile-area-detail")?.scrollIntoView({ block: "start" }));
+    }
+  }
 
   return (
     <div className="px-5 py-4">
@@ -80,8 +90,16 @@ export default function NeighbourhoodList() {
 
       {included.length === 0 ? (
         <div className="rounded-md border border-dashed border-slate-700 px-3 py-4 text-center text-xs text-slate-400">
-          No neighbourhoods match these filters. Try increasing your commute
-          window or relaxing the budget.
+          {query.destination ? "No neighbourhoods match this commute cap with the available estimates." : "Choose a destination to test a commute cap."}
+          {query.destination && query.maxCommuteMinutes < 90 && (
+            <button type="button" className="mx-auto mt-2 block min-h-11 rounded border border-slate-600 px-3 text-slate-100"
+              onClick={() => {
+                setMaxCommute(Math.min(90, query.maxCommuteMinutes + 5));
+                trackEvent(ANALYTICS_EVENTS.finderFilterRelaxed, { city: city.id, surface: "finder_results", filter_type: "commute" });
+              }}>
+              Try +5 minutes only
+            </button>
+          )}
         </div>
       ) : (
         <div className="space-y-2">
@@ -90,7 +108,7 @@ export default function NeighbourhoodList() {
               key={s.neighbourhood.id}
               scored={s}
               isSelected={s.neighbourhood.id === selected}
-              onClick={() => selectNeighbourhood(s.neighbourhood.id)}
+              onClick={() => openArea(s.neighbourhood.id)}
               allScored={scored}
             />
           ))}
@@ -129,7 +147,7 @@ export default function NeighbourhoodList() {
                 key={s.neighbourhood.id}
                 scored={s}
                 isSelected={s.neighbourhood.id === selected}
-                onClick={() => selectNeighbourhood(s.neighbourhood.id)}
+                onClick={() => openArea(s.neighbourhood.id)}
                 allScored={scored}
                 compact
               />

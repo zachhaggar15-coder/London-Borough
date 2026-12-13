@@ -10,7 +10,7 @@ import {
 import { formatApproxMinutes } from "@/lib/format";
 import { rentBasisShortLabel } from "@/lib/rent";
 import { scoreAll } from "@/lib/scoring";
-import { shareUrlForState } from "@/lib/share-state";
+import { publicAreaShare } from "@/lib/share-state";
 import { useStore } from "@/lib/store";
 import { useCityData } from "@/components/CityDataProvider";
 import type { ScoredNeighbourhood } from "@/lib/types";
@@ -20,8 +20,8 @@ export default function ResultsSummaryPanel() {
   const commute = useStore((s) => s.commute);
   const shortlistedIds = useStore((s) => s.shortlistedNeighbourhoodIds);
   const selectNeighbourhood = useStore((s) => s.selectNeighbourhood);
-  const { neighbourhoods, scoringAdapters, labels } = useCityData();
-  const [shareState, setShareState] = useState<"idle" | "copied" | "shared">("idle");
+  const { neighbourhoods, scoringAdapters, labels, city, links } = useCityData();
+  const [shareState, setShareState] = useState<"idle" | "copied" | "shared" | "failed">("idle");
 
   const scored = useMemo(
     () => scoreAll(neighbourhoods, commute, query, scoringAdapters),
@@ -41,24 +41,27 @@ export default function ResultsSummaryPanel() {
   if (!summary.bestOverall) return null;
 
   async function shareResults() {
-    const url = shareUrlForState(window.location.origin, query, sharedIds);
-    const title = labels.shareTitle;
-    const text = summary.keyDecision ?? labels.shareText;
+    const share = publicAreaShare(window.location.origin, city.id, sharedIds, query.rentBasis, links.areaHref);
+    const copy = async () => {
+      await navigator.clipboard.writeText(share.url ?? share.text);
+      setShareState("copied");
+    };
     try {
       if (navigator.share) {
-        await navigator.share({ title, text, url });
+        await navigator.share({ title: labels.shareTitle, ...share });
         setShareState("shared");
       } else {
-        await navigator.clipboard.writeText(url);
-        setShareState("copied");
+        await copy();
       }
-      trackEvent(ANALYTICS_EVENTS.resultsShared, {
-        top_area: sharedIds[0] ?? summary.bestOverall?.neighbourhood.id,
-        surface: shortlistedIds.length > 0 ? "shortlist" : "finder_results",
-      });
-    } catch {
-      await navigator.clipboard.writeText(url);
-      setShareState("copied");
+      trackEvent(ANALYTICS_EVENTS.resultsShared, { surface: "finder_results", area_count: sharedIds.length });
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      try {
+        await copy();
+        trackEvent(ANALYTICS_EVENTS.resultsShared, { surface: "finder_results", area_count: sharedIds.length });
+      } catch {
+        setShareState("failed");
+      }
     }
   }
 
@@ -87,6 +90,8 @@ export default function ResultsSummaryPanel() {
             : "Share"}
         </button>
       </div>
+      {shareState === "failed" && <p role="status" className="my-2 text-xs text-amber-200">Sharing isn’t available in this browser. Open an area guide and copy its public link instead.</p>}
+
 
       {summary.priorityBullets.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-1.5">

@@ -59,8 +59,8 @@ const {
   rankCouplesNeighbourhoods,
 } = jiti("../lib/couples.ts");
 const {
-  decodeShareState,
-  encodeShareState,
+  readLegacyAreaSelection,
+  publicAreaShare,
 } = jiti("../lib/share-state.ts");
 const {
   selectedRentGbp,
@@ -425,24 +425,23 @@ test("couples mode prefers balanced two-person commutes", () => {
   assert.equal(ranked[1].isExcluded, true);
 });
 
-test("share state preserves decision inputs but omits salary", () => {
-  const state = encodeShareState(
-    {
-      ...query,
-      annualSalaryGbp: 85_000,
-      monthlyRentBudgetGbp: 2125,
-      personality: "social",
-      lifestyleWeights: { greenSpace: 0.6 },
-    },
-    ["brixton", "stratford"],
-  );
-  const decoded = decodeShareState(state);
-
-  assert.ok(decoded);
-  assert.equal(decoded.query.annualSalaryGbp, null);
-  assert.equal(decoded.query.monthlyRentBudgetGbp, 2100);
-  assert.equal(decoded.query.personality, "social");
-  assert.deepEqual(decoded.topIds, ["brixton", "stratford"]);
+test("public shares carry only area IDs and rent type; legacy private inputs are discarded", () => {
+  const publicShare = publicAreaShare("https://example.com", "london", ["brixton", "stratford"], "houseShareLowerEnd", (area) => `/neighbourhoods/${area}`);
+  const url = new URL(publicShare.url);
+  assert.equal(url.pathname, "/results");
+  assert.deepEqual(Array.from(url.searchParams.keys()), ["areas", "rent"]);
+  assert.equal(url.searchParams.get("areas"), "brixton,stratford");
+  const encoded = Buffer.from(JSON.stringify({
+    dl: "Private office", lat: 51.5, lng: -0.1, b: 2100, m: 25,
+    r: "houseShareLowerEnd", top: ["brixton", "stratford"],
+  })).toString("base64url");
+  assert.deepEqual(readLegacyAreaSelection(encoded), {
+    areaIds: ["brixton", "stratford"], rentBasis: "houseShareLowerEnd",
+  });
+  assert.equal(readLegacyAreaSelection("bad"), null);
+  const regional = publicAreaShare("https://example.com", "manchester", ["chorton"], "houseShareLowerEnd", (area) => `/manchester/neighbourhoods/${area}`);
+  assert.equal(regional.text, "https://example.com/manchester/neighbourhoods/chorton");
+  assert.equal(regional.url, undefined);
 });
 
 test("commute display never falls back to unknown when a destination exists", () => {
@@ -700,6 +699,10 @@ test("SEO inventory exposes every generated public page for sitemap discovery", 
     "/contact",
     "/privacy",
     "/terms",
+    "/guides/two-workplaces-one-room-budget",
+    "/guides/room-vs-studio-monthly-cost",
+    "/guides/first-london-flatshare-budget",
+    "/commute/fewer-changes",
   ];
   const expectedCount =
     topLevelRoutes.length +
@@ -1010,4 +1013,48 @@ test("two London workplaces, £950 per room and 35 minutes yields an honest shor
     assert.ok(commuteB[id] <= 35);
     assert.ok(selectedRentGbp(NEIGHBOURHOODS.find((area) => area.id === id), rentBasis) <= 950);
   }
+});
+
+test("the all-in calculator never double counts bundled bills", () => {
+  const { totalMonthlyCost, FIRST_SHARE_EXAMPLES } = jiti("../lib/london-scenario.ts");
+  assert.equal(totalMonthlyCost({rent: 950, extraBills: 120, commute: 155, billsIncluded: true}), 1105);
+  assert.equal(totalMonthlyCost({rent: 1325, extraBills: 210, commute: 110, billsIncluded: false}), 1645);
+  assert.equal(totalMonthlyCost({rent: 950.12, extraBills: NaN, commute: -5, billsIncluded: false}), 950.12);
+  assert.deepEqual(FIRST_SHARE_EXAMPLES.map(totalMonthlyCost), [990, 1155, 1120]);
+});
+
+test("one-filter suggestion improves the shortlist without changing the other limits", () => {
+  const { couplesLimitReasons, suggestOneCouplesRelaxation } = jiti("../lib/couples-shortlist.ts");
+  const make = (id, commuteA, commuteB, selectedRentGbp) => ({
+    neighbourhood: { id }, commuteA, commuteB, selectedRentGbp, isExcluded: false,
+  });
+  const valid = make("valid", 25, 25, 900);
+  const onlyA = make("a", 40, 35, 900);
+  const onlyA2 = make("a2", 40, 30, 850);
+  const onlyRent = make("rent", 35, 35, 1000);
+  const two = make("both", 40, 40, 1050);
+  assert.deepEqual(suggestOneCouplesRelaxation([valid, onlyA, onlyA2, onlyRent, two], 35, 35, 950), { field: "a", value: 40, extra: 2 });
+  assert.deepEqual(couplesLimitReasons(two, 35, 35, 950), ["Person A is 5 min over", "Person B is 5 min over", "Estimated rent is over budget"]);
+  assert.equal(suggestOneCouplesRelaxation([valid, two], 35, 35, 950), null);
+});
+
+test("published Marylebone and Bank example does not fill the shortlist with weaker matches", async () => {
+  const { londonExampleShortlist, rentEvidenceFor, lowChangeOptions } = jiti("../lib/london-roadmap.ts");
+  const shortlist = await londonExampleShortlist();
+  assert.ok(shortlist.length > 0 && shortlist.length <= 3);
+  for (const row of shortlist) {
+    assert.ok(row.a.minutes <= 35 && row.b.minutes <= 35 && row.rent <= 950);
+    assert.ok(rentEvidenceFor(row.area.id, "houseShareLowerEnd").checked.match(/^\d{4}-\d{2}-\d{2}$/));
+  }
+  const routes = lowChangeOptions("canary-wharf");
+  assert.deepEqual(routes.map((route) => route.changes), [0, 1]);
+  assert.ok(routes.every((route) => route.sources.every((source) => source.url.startsWith("https://tfl.gov.uk/"))));
+});
+
+test("optional analytics metrics accept no personal inputs", () => {
+  const { scrubProperties } = jiti("../lib/analytics.ts");
+  assert.deepEqual(scrubProperties({
+    city: "london", surface: "room_studio", result_count: 3,
+    value: 950, budget: 950, salary: 30000, workplace: "Private office", postcode: "AB1 2CD", email: "not-used@example.test",
+  }), { city: "london", surface: "room_studio", result_count: 3 });
 });

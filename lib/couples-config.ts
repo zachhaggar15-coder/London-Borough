@@ -25,8 +25,7 @@ export const LONDON_COUPLES_CONFIG: CouplesConfig = {
   defaultBudgetGbp: 1_900,
   selectedRent: selectedRentGbp,
   areaHref: LONDON_CITY_DATA.links.areaHref,
-  fetchCommute: async (destination) =>
-    (await LONDON_CITY_DATA.fetchCommute(destination)).commute,
+  fetchCommute: LONDON_CITY_DATA.fetchCommute,
 };
 
 /**
@@ -77,8 +76,7 @@ function configFor(id: ContentCityId): CouplesConfig {
     defaultBudgetGbp: defaults.budgetGbp,
     selectedRent: content.selectedRent,
     areaHref: data.links.areaHref,
-    fetchCommute: async (destination) =>
-      (await data.fetchCommute(destination)).commute,
+    fetchCommute: data.fetchCommute,
   };
 }
 
