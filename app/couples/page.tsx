@@ -65,6 +65,7 @@ export default function CouplesPage() {
             </p>
           </header>
           <p className="mb-5 text-sm"><Link href="/guides/two-workplaces-one-room-budget" className="text-emerald-300 underline">Try the Marylebone and Bank example with £950 per room</Link></p>
+          <p className="mb-5 text-sm"><Link href="/travel/three-destinations" className="text-emerald-300 underline">Add a separate school or childcare trip</Link>{" · "}<Link href="/travel/ranking-sensitivity" className="text-emerald-300 underline">See how changing one filter affects the ranking</Link></p>
           <CouplesClient city="london" />
         </main>
       </div>

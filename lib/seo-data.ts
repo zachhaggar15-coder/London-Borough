@@ -19,6 +19,9 @@ import { zonesOf } from "@/lib/centrality";
 import { CONTENT_YEAR, POLICY_LAST_UPDATED } from "@/lib/site-config";
 import { RENT_MARKET_REVIEW_AS_OF } from "@/lib/data/rent-market";
 import { COUNCIL_TAX_AS_OF } from "@/lib/data/council-tax";
+import { PLANNING_REVIEW, PLANNING_TOOLS } from "@/lib/planning-tools";
+import { TRAVEL_REVIEW, TRAVEL_TOOLS } from "@/lib/travel-lab";
+import { AREA_REVIEW, EVIDENCE_TOPICS } from "@/lib/area-evidence";
 import { LONDON_DECISION_BUILD_DATE, LONDON_DECISION_ROUTES } from "@/lib/london-scenario";
 import { GUIDES, guidesLastUpdated } from "@/lib/data/guides";
 import type {
@@ -104,6 +107,11 @@ export function getIndexableRoutes(): IndexableRoute[] {
     { path: "/contact", priority: 0.6, changefreq: "yearly", lastmod: policy },
     { path: "/privacy", priority: 0.3, changefreq: "yearly", lastmod: policy },
     { path: "/terms", priority: 0.3, changefreq: "yearly", lastmod: policy },
+    { path: "/planning", priority: 0.75, changefreq: "monthly", lastmod: PLANNING_REVIEW },
+    { path: "/area-evidence", priority: 0.7, changefreq: "monthly", lastmod: AREA_REVIEW },
+    ...PLANNING_TOOLS.map(({ id }) => ({ path: `/planning/${id}`, priority: 0.65, changefreq: "monthly" as const, lastmod: PLANNING_REVIEW })),
+    ...TRAVEL_TOOLS.map(({ id }) => ({ path: `/travel/${id}`, priority: 0.65, changefreq: "monthly" as const, lastmod: TRAVEL_REVIEW })),
+    ...EVIDENCE_TOPICS.map(({ id }) => ({ path: `/area-evidence/${id}`, priority: 0.65, changefreq: "monthly" as const, lastmod: AREA_REVIEW })),
     ...LONDON_DECISION_ROUTES.map(({ path }) => ({ path, priority: 0.75, changefreq: "monthly" as const, lastmod: LONDON_DECISION_BUILD_DATE })),
     ...getAllNeighbourhoodSlugs().map((slug) => ({
       path: `/neighbourhoods/${slug}`,

@@ -703,6 +703,11 @@ test("SEO inventory exposes every generated public page for sitemap discovery", 
     "/guides/room-vs-studio-monthly-cost",
     "/guides/first-london-flatshare-budget",
     "/commute/fewer-changes",
+    "/planning",
+    "/area-evidence",
+    ...jiti("../lib/planning-tools.ts").PLANNING_TOOLS.map(({id})=>`/planning/${id}`),
+    ...jiti("../lib/travel-lab.ts").TRAVEL_TOOLS.map(({id})=>`/travel/${id}`),
+    ...jiti("../lib/area-evidence.ts").EVIDENCE_TOPICS.map(({id})=>`/area-evidence/${id}`),
   ];
   const expectedCount =
     topLevelRoutes.length +
