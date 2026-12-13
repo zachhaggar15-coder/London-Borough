@@ -57,10 +57,11 @@ export default function CouplesPage() {
               Where should we live in London as a couple or flatmates?
             </h1>
             <p className="mt-4 max-w-3xl text-lg text-slate-300">
-              Pick two work destinations, commute caps, a shared rent budget and
+              Pick two work destinations, commute caps, a rent budget and
               a shared area style. The ranking favours fair compromises rather
               than one person getting a perfect commute while the other absorbs
-              the pain.
+              the pain. You can share the best areas that fit both commutes and
+              your budget without including your workplaces or budget in the link.
             </p>
           </header>
           <CouplesClient city="london" />

@@ -1,6 +1,6 @@
 import { affordabilityScore } from "@/lib/affordability";
 import { scoreLabel } from "@/lib/decision";
-import { selectedRentGbp } from "@/lib/rent";
+import { isRoomRentBasis, selectedRentGbp } from "@/lib/rent";
 import { lifestyleScore } from "@/lib/scoring";
 import type {
   Neighbourhood,
@@ -140,8 +140,8 @@ function couplesExplanation(
 ): string {
   const budget =
     input.monthlyRentBudgetGbp == null
-      ? "with no shared rent cap set"
-      : `against a shared £${input.monthlyRentBudgetGbp.toLocaleString("en-GB")}/mo budget`;
+      ? "with no rent cap set"
+      : `against the monthly budget${isRoomRentBasis(input.rentBasis) ? " per room" : " for the whole home"}`;
   // Before either workplace is entered, "gives Person A an unknown commute
   // and Person B an unknown commute" says nothing twice.
   if (commuteA == null && commuteB == null) {
@@ -166,7 +166,7 @@ function couplesTradeoff(
     input.monthlyRentBudgetGbp != null &&
     rent > input.monthlyRentBudgetGbp * 1.1
   ) {
-    return `Estimated rent is materially over the shared £${input.monthlyRentBudgetGbp.toLocaleString("en-GB")}/mo budget.`;
+    return `Estimated rent is materially over the monthly budget${isRoomRentBasis(input.rentBasis) ? " per room" : " for the whole home"}.`;
   }
   if (commuteA != null && commuteB != null && Math.abs(commuteA - commuteB) >= 20) {
     return "Commute burden is uneven; check whether the longer journey is acceptable.";

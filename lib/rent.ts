@@ -58,6 +58,10 @@ export function selectedRentGbp(
   }
 }
 
+export function isRoomRentBasis(basis: RentBasis): boolean {
+  return basis === "houseShareLowerEnd" || basis === "flatShareUpperEnd";
+}
+
 export function rentBasisLabel(basis: RentBasis): string {
   return RENT_BASIS_LABELS[basis];
 }
