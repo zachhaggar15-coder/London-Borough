@@ -9,10 +9,12 @@ import type { ScoredNeighbourhood } from "@/lib/types";
 import { gbp } from "@/lib/affordability";
 import { recommendationExplanation } from "@/lib/decision";
 import { formatApproxMinutes } from "@/lib/format";
-import { rentBasisShortLabel } from "@/lib/rent";
+import { isRoomRentBasis, rentBasisShortLabel } from "@/lib/rent";
 import { matchScoreHex, suitsWho } from "@/lib/scoring";
 import { useStore } from "@/lib/store";
 import { useCityData } from "@/components/CityDataProvider";
+import { COMMUTE_MODEL_REVIEW_AS_OF } from "@/lib/commute-details";
+import { RENT_MARKET_REVIEW_AS_OF } from "@/lib/data/rent-market";
 import { centralityLabel } from "@/lib/centrality";
 
 type Props = {
@@ -33,7 +35,7 @@ export default function NeighbourhoodCard({
   const query = useStore((s) => s.query);
   const commuteSources = useStore((s) => s.commuteSources);
   const shortlistedIds = useStore((s) => s.shortlistedNeighbourhoodIds);
-  const { commuteRouteSummary } = useCityData();
+  const { commuteRouteSummary, city } = useCityData();
   const {
     neighbourhood: n,
     commuteMinutes,
@@ -129,6 +131,15 @@ export default function NeighbourhoodCard({
               </div>
               <div className="mt-0.5 truncate text-[11px] leading-snug text-slate-400">
                 Route: {route.primary} · {route.durationSourceLabel}
+              </div>
+              {city.id === "london" && (
+                <div className="mt-1 text-[11px] text-slate-400">
+                  Modelled {isRoomRentBasis(query.rentBasis) ? "room" : "whole-home"} rent reviewed {isRoomRentBasis(query.rentBasis) ? RENT_MARKET_REVIEW_AS_OF : n.rent.asOf}.
+                  {" "}{commuteSources[n.id] === "tflJourneyPlanner" ? "TfL-returned duration (may be cached up to one day), not door to door." : `Area-to-hub model reviewed ${COMMUTE_MODEL_REVIEW_AS_OF}.`}
+                </div>
+              )}
+              <div className="sr-only">
+                Compare these estimates with the real listing and travel route.
               </div>
               {/* Key tradeoff — first item from the neighbourhood's tradeoffs.
                   Keeps the decision honest: the card always shows one reason

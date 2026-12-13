@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
+import AnonymousPageViews from "@/components/AnonymousPageViews";
 import "./globals.css";
 import { GOOGLE_ADSENSE_CLIENT_ID } from "@/lib/monetisation";
 import { SITE_URL } from "@/lib/seo-data";
@@ -119,7 +119,7 @@ export default function RootLayout({
         <OptionalAnalytics
           measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? null}
         />
-        <Analytics />
+        <AnonymousPageViews />
       </body>
     </html>
   );

@@ -19,6 +19,7 @@ import { zonesOf } from "@/lib/centrality";
 import { CONTENT_YEAR, POLICY_LAST_UPDATED } from "@/lib/site-config";
 import { RENT_MARKET_REVIEW_AS_OF } from "@/lib/data/rent-market";
 import { COUNCIL_TAX_AS_OF } from "@/lib/data/council-tax";
+import { LONDON_DECISION_BUILD_DATE, LONDON_DECISION_ROUTES } from "@/lib/london-scenario";
 import { GUIDES, guidesLastUpdated } from "@/lib/data/guides";
 import type {
   CommuteEstimateSource,
@@ -88,26 +89,27 @@ export function getIndexableRoutes(): IndexableRoute[] {
   const borough = laterDate(rent, councilTax);
 
   return [
-    { path: "/", priority: 1.0, changefreq: "weekly", lastmod: rent },
+    { path: "/", priority: 1.0, changefreq: "weekly", lastmod: laterDate(rent, LONDON_DECISION_BUILD_DATE) },
     { path: "/neighbourhoods", priority: 0.9, changefreq: "weekly", lastmod: rent },
     { path: "/boroughs", priority: 0.8, changefreq: "weekly", lastmod: borough },
-    { path: "/commute", priority: 0.8, changefreq: "weekly", lastmod: rent },
-    { path: "/compare", priority: 0.75, changefreq: "weekly", lastmod: rent },
-    { path: "/couples", priority: 0.8, changefreq: "weekly", lastmod: rent },
+    { path: "/commute", priority: 0.8, changefreq: "weekly", lastmod: laterDate(rent, LONDON_DECISION_BUILD_DATE) },
+    { path: "/compare", priority: 0.75, changefreq: "weekly", lastmod: laterDate(rent, LONDON_DECISION_BUILD_DATE) },
+    { path: "/couples", priority: 0.8, changefreq: "weekly", lastmod: laterDate(rent, LONDON_DECISION_BUILD_DATE) },
     { path: "/lifestyle", priority: 0.8, changefreq: "weekly", lastmod: rent },
-    { path: "/guides", priority: 0.85, changefreq: "monthly", lastmod: guidesLastUpdated() },
+    { path: "/guides", priority: 0.85, changefreq: "monthly", lastmod: laterDate(guidesLastUpdated(), LONDON_DECISION_BUILD_DATE) },
     { path: "/london-rent-index", priority: 0.7, changefreq: "monthly", lastmod: rent },
     { path: "/methodology", priority: 0.75, changefreq: "monthly", lastmod: borough },
-    { path: "/salary", priority: 0.7, changefreq: "weekly", lastmod: rent },
+    { path: "/salary", priority: 0.7, changefreq: "weekly", lastmod: laterDate(rent, LONDON_DECISION_BUILD_DATE) },
     { path: "/about", priority: 0.6, changefreq: "yearly", lastmod: policy },
     { path: "/contact", priority: 0.6, changefreq: "yearly", lastmod: policy },
     { path: "/privacy", priority: 0.3, changefreq: "yearly", lastmod: policy },
     { path: "/terms", priority: 0.3, changefreq: "yearly", lastmod: policy },
+    ...LONDON_DECISION_ROUTES.map(({ path }) => ({ path, priority: 0.75, changefreq: "monthly" as const, lastmod: LONDON_DECISION_BUILD_DATE })),
     ...getAllNeighbourhoodSlugs().map((slug) => ({
       path: `/neighbourhoods/${slug}`,
       priority: 0.9,
       changefreq: "monthly" as const,
-      lastmod: borough,
+      lastmod: laterDate(borough, LONDON_DECISION_BUILD_DATE),
     })),
     ...getAllBoroughSlugs().map((slug) => ({
       path: `/boroughs/${slug}`,
@@ -131,7 +133,7 @@ export function getIndexableRoutes(): IndexableRoute[] {
       path: `/compare/${slug}`,
       priority: 0.6,
       changefreq: "monthly" as const,
-      lastmod: rent,
+      lastmod: ["wimbledon-vs-putney", "bermondsey-vs-elephant-castle"].includes(slug) ? LONDON_DECISION_BUILD_DATE : rent,
     })),
     ...GUIDES.map((guide) => ({
       path: `/guides/${guide.slug}`,
@@ -1125,6 +1127,7 @@ const COMPARE_INDEX_SECTIONS: {
       ["peckham", "lewisham"],
       ["highgate", "muswell-hill"],
       ["elephant-castle", "vauxhall"],
+      ["elephant-castle", "bermondsey"],
     ],
   },
 ];

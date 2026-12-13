@@ -144,7 +144,9 @@ export default function CommuteIndexPage() {
             Open the discovery tool →
           </Link>
         </section>
-      </main>
+              <section className="my-8 space-y-3 rounded-lg border border-slate-800 bg-slate-900 p-5"><h2 className="text-xl font-semibold">Prefer fewer changes?</h2><ul className="space-y-2 text-sm"><li><Link href="/commute/fewer-changes" className="text-emerald-300 underline">See verified direct and low-change London routes</Link></li>
+<li><Link href="/guides/two-workplaces-one-room-budget" className="text-emerald-300 underline">Compare two commutes on a room budget</Link></li></ul></section>
+</main>
     </div>
   );
 }

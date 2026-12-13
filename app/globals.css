@@ -50,3 +50,10 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-track { background: transparent; }
+
+@media print {
+  body:has(#printable-flatshare-guide) { background: white; color: black; }
+  body:has(#printable-flatshare-guide) > :not(main) { display: none !important; }
+  #printable-flatshare-guide section { break-inside: avoid; }
+  #printable-flatshare-guide table { min-width: 0; }
+}

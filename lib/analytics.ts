@@ -4,6 +4,10 @@ import { hasAnalyticsConsent } from "@/lib/consent";
 
 export const ANALYTICS_EVENTS = {
   finderStarted: "finder_started",
+  costComparisonCompleted: "cost_comparison_completed",
+  viewingChecklistPrintOpened: "viewing_checklist_print_opened",
+  finderFilterRelaxed: "finder_filter_relaxed",
+  finderExampleLoaded: "finder_example_loaded",
   finderCompleted: "finder_completed",
   recommendationViewed: "recommendation_viewed",
   shortlistChanged: "shortlist_changed",
@@ -38,7 +42,13 @@ export function trackEvent(
     return false;
   }
 
-  const payload = { ...analyticsContext(), ...scrubProperties(properties) };
+  const payload = {
+    ...analyticsContext(),
+    ...scrubProperties(properties),
+    // Never include query strings or referrers (legacy shares can carry inputs).
+    page_location: window.location.origin + window.location.pathname,
+    page_referrer: "",
+  };
   window.gtag("event", name, payload);
   if (process.env.NEXT_PUBLIC_ANALYTICS_DEBUG === "true") {
     console.info("[analytics]", name, payload);
@@ -145,13 +155,18 @@ function cityFromPath(pathname: string): string {
     : "london";
 }
 
-function scrubProperties(
+export function scrubProperties(
   properties: AnalyticsProperties,
 ): Record<string, string | number | boolean> {
+  const allowed = new Set([
+    "surface", "city", "area", "action", "shortlist_count", "area_count",
+    "result_count", "destination_type", "field", "filter_type",
+    "price_gbp", "entry_path", "entry_type", "offer",
+  ]);
   return Object.fromEntries(
     Object.entries(properties).filter(
       (entry): entry is [string, string | number | boolean] =>
-        entry[1] !== null && entry[1] !== undefined,
+        allowed.has(entry[0]) && entry[1] !== null && entry[1] !== undefined,
     ),
   );
 }

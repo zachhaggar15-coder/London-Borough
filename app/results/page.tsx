@@ -1,41 +1,28 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import SharedResultsClient from "@/components/SharedResultsClient";
-import { SITE_URL } from "@/lib/seo-data";
+import { redirect } from "next/navigation";
+import PrivateLondonShortlist from "@/components/PrivateLondonShortlist";
+import { readCouplesShortlist } from "@/lib/couples-shortlist";
+import { NEIGHBOURHOODS_BY_ID } from "@/lib/data/neighbourhoods";
+import { readLegacyAreaSelection, shareAreaPath } from "@/lib/share-state";
 
-type Props = {
-  searchParams: Promise<{ state?: string }>;
-};
+type Props = { searchParams: Promise<{ state?: string | string[]; areas?: string | string[]; rent?: string | string[] }> };
+const LONDON_AREAS = new Set(Object.keys(NEIGHBOURHOODS_BY_ID));
 
 export const metadata: Metadata = {
-  title: "Shared Where in London results",
-  description:
-    "A shared Where in London recommendation shortlist based on commute, rent and lifestyle preferences.",
-  alternates: { canonical: `${SITE_URL}/results` },
-  robots: {
-    index: false,
-    follow: true,
-    googleBot: { index: false, follow: true },
-  },
+  title: "Shared Where in London shortlist",
+  description: "Compare modelled rents and linked area guides for shortlisted London neighbourhoods.",
+  robots: { index: false, follow: true },
 };
 
 export default async function ResultsPage({ searchParams }: Props) {
-  const { state } = await searchParams;
-
-  return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <nav className="border-b border-slate-800 px-6 py-4">
-        <div className="mx-auto flex max-w-5xl items-center gap-2 text-sm text-slate-400">
-          <Link href="/" className="hover:text-white transition-colors">
-            Where in London
-          </Link>
-          <span>/</span>
-          <span className="text-slate-200">Shared results</span>
-        </div>
-      </nav>
-      <main className="mx-auto max-w-5xl px-6 py-12">
-        <SharedResultsClient state={state ?? null} />
-      </main>
-    </div>
-  );
+  const { state, areas, rent } = await searchParams;
+  if (typeof state === "string" && state.length < 4000) {
+    // Old links can contain inputs. Strip the legacy query before rendering
+    // anything so it never reaches the new results UI or GA page views.
+    const legacy = readLegacyAreaSelection(state);
+    const saved = legacy?.areaIds.filter((id) => LONDON_AREAS.has(id)) ?? [];
+    if (legacy && saved.length > 0) redirect(shareAreaPath(saved, legacy.rentBasis));
+  }
+  const shortlist = readCouplesShortlist(areas, rent, LONDON_AREAS, 6);
+  return <PrivateLondonShortlist shortlist={shortlist} />;
 }

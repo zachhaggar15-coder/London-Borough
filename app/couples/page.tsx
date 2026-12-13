@@ -64,6 +64,7 @@ export default function CouplesPage() {
               your budget without including your workplaces or budget in the link.
             </p>
           </header>
+          <p className="mb-5 text-sm"><Link href="/guides/two-workplaces-one-room-budget" className="text-emerald-300 underline">Try the Marylebone and Bank example with £950 per room</Link></p>
           <CouplesClient city="london" />
         </main>
       </div>

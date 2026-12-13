@@ -7,7 +7,7 @@ import { gbp } from "@/lib/affordability";
 import { comparisonDecision } from "@/lib/decision";
 import { formatApproxMinutes } from "@/lib/format";
 import { scoreNeighbourhood } from "@/lib/scoring";
-import { shareUrlForState } from "@/lib/share-state";
+import { publicAreaShare } from "@/lib/share-state";
 import { useStore } from "@/lib/store";
 import { useCityData } from "@/components/CityDataProvider";
 import type { ScoredNeighbourhood } from "@/lib/types";
@@ -23,8 +23,8 @@ export default function ShortlistPanel() {
   const selectedId = useStore((s) => s.selectedNeighbourhoodId);
   const query = useStore((s) => s.query);
   const commute = useStore((s) => s.commute);
-  const { neighbourhoodsById, scoringAdapters, links, labels } = useCityData();
-  const [shareState, setShareState] = useState<"idle" | "copied" | "shared">("idle");
+  const { neighbourhoodsById, scoringAdapters, links, labels, city } = useCityData();
+  const [shareState, setShareState] = useState<"idle" | "copied" | "shared" | "failed">("idle");
 
   const scored = useMemo(
     () =>
@@ -46,26 +46,27 @@ export default function ShortlistPanel() {
   const shortlistCount = scored.length;
 
   async function shareShortlist() {
-    const url = shareUrlForState(window.location.origin, query, ids);
+    const share = publicAreaShare(window.location.origin, city.id, ids, query.rentBasis, links.areaHref);
+    const copy = async () => {
+      await navigator.clipboard.writeText(share.url ?? share.text);
+      setShareState("copied");
+    };
     try {
       if (navigator.share) {
-        await navigator.share({
-          title: labels.shareTitle,
-          text: decision?.recommendation ?? labels.shareText,
-          url,
-        });
+        await navigator.share({ title: labels.shareTitle, ...share });
         setShareState("shared");
       } else {
-        await navigator.clipboard.writeText(url);
-        setShareState("copied");
+        await copy();
       }
-      trackEvent(ANALYTICS_EVENTS.resultsShared, {
-        top_area: ids[0],
-        surface: "saved_shortlist",
-      });
-    } catch {
-      await navigator.clipboard.writeText(url);
-      setShareState("copied");
+      trackEvent(ANALYTICS_EVENTS.resultsShared, { surface: "saved_shortlist", area_count: ids.length });
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      try {
+        await copy();
+        trackEvent(ANALYTICS_EVENTS.resultsShared, { surface: "saved_shortlist", area_count: ids.length });
+      } catch {
+        setShareState("failed");
+      }
     }
   }
 
@@ -124,6 +125,8 @@ export default function ShortlistPanel() {
             Clear
           </button>
         </div>
+      {shareState === "failed" && <p role="status" className="my-2 text-xs text-amber-200">Sharing isn’t available in this browser. Open an area guide and copy its public link instead.</p>}
+
       </div>
 
       <div className="space-y-1.5">

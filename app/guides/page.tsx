@@ -151,6 +151,9 @@ export default function GuidesHubPage() {
               </Link>
             </div>
           </section>
+        <section className="my-8 space-y-3 rounded-lg border border-slate-800 bg-slate-900 p-5"><h2 className="text-xl font-semibold">Try the London planning tools</h2><ul className="space-y-2 text-sm"><li><Link href="/guides/two-workplaces-one-room-budget" className="text-emerald-300 underline">Two workplaces, one room budget</Link></li>
+<li><Link href="/guides/room-vs-studio-monthly-cost" className="text-emerald-300 underline">Room vs studio monthly cost</Link></li>
+<li><Link href="/guides/first-london-flatshare-budget" className="text-emerald-300 underline">First flatshare budget and printable checklist</Link></li></ul></section>
         </main>
       </div>
     </>

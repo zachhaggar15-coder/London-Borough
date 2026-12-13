@@ -33,7 +33,8 @@ function GoogleAnalytics({ measurementId }: { measurementId: string }) {
     if (!ready || typeof window.gtag !== "function") return;
     window.gtag("config", measurementId, {
       page_path: pathname,
-      page_location: window.location.href,
+      page_location: window.location.origin + pathname,
+      page_referrer: "",
       send_page_view: true,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,

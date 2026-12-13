@@ -20,7 +20,8 @@ import type {
   PersonalityKey,
   RentBasis,
 } from "@/lib/types";
-import { DESTINATIONS } from "@/lib/data/destinations";
+import { DESTINATIONS_BY_ID } from "@/lib/data/destinations";
+import { LONDON_SCENARIO } from "@/lib/london-scenario";
 import type { CityId } from "@/lib/cities";
 
 type CommuteMap = Record<string, number>;
@@ -92,11 +93,11 @@ function shortlistStorageKey(cityId: CityId): string {
 export const useStore = create<State & Actions>((set) => ({
   cityId: "london",
   query: {
-    destination: DESTINATIONS[0],          // sensible default: Marylebone
-    maxCommuteMinutes: 45,
-    monthlyRentBudgetGbp: null,
-    annualSalaryGbp: 50_000,
-    rentBasis: "houseShareLowerEnd",
+    destination: DESTINATIONS_BY_ID[LONDON_SCENARIO.destinationA],
+    maxCommuteMinutes: LONDON_SCENARIO.cap,
+    monthlyRentBudgetGbp: LONDON_SCENARIO.budget,
+    annualSalaryGbp: null,
+    rentBasis: LONDON_SCENARIO.rentBasis,
     rentBudgetShareOfTakeHome: 0.35,
     personality: "balanced",               // sensible default — no strong tilt
     lifestyleWeights: {},
@@ -119,7 +120,17 @@ export const useStore = create<State & Actions>((set) => ({
         shortlistedNeighbourhoodIds: readShortlistFromStorage(cityId),
         // A destination from the other city would score every area as
         // unreachable, so it is replaced rather than carried over.
-        query: { ...s.query, destination: defaultDestination },
+        query: {
+          ...s.query,
+          destination: defaultDestination,
+          // The public London demo budget is not a useful default in another currency.
+          ...(s.cityId === "london" &&
+          s.query.destination?.id === LONDON_SCENARIO.destinationA &&
+          s.query.monthlyRentBudgetGbp === LONDON_SCENARIO.budget &&
+          s.query.maxCommuteMinutes === LONDON_SCENARIO.cap
+            ? { monthlyRentBudgetGbp: null, maxCommuteMinutes: 45 }
+            : {}),
+        },
         commute: {},
         commuteSources: {},
         isochrone: null,

@@ -25,7 +25,7 @@ import {
 import { provenanceLabel } from "@/lib/provenance";
 import { centralityLabel } from "@/lib/centrality";
 
-export default function DetailDrawer() {
+export default function DetailDrawer({ inline = false }: { inline?: boolean }) {
   const selectedId = useStore((s) => s.selectedNeighbourhoodId);
   const selectNeighbourhood = useStore((s) => s.selectNeighbourhood);
   const shortlistedIds = useStore((s) => s.shortlistedNeighbourhoodIds);
@@ -78,7 +78,9 @@ export default function DetailDrawer() {
   const explanation = recommendationExplanation(data, allScored, query);
 
   return (
-    <div className="absolute inset-x-0 bottom-0 z-10 max-h-[76%] overflow-y-auto rounded-t-2xl border-t border-slate-800 bg-slate-950/95 px-4 py-4 shadow-2xl backdrop-blur md:max-h-[70%] md:px-6 md:py-5">
+    <div id={inline ? "mobile-area-detail" : undefined} className={inline
+      ? "border-y border-slate-700 bg-slate-900 px-4 py-4"
+      : "absolute inset-x-0 bottom-0 z-10 max-h-[76%] overflow-y-auto rounded-t-2xl border-t border-slate-800 bg-slate-950/95 px-4 py-4 shadow-2xl backdrop-blur md:max-h-[70%] md:px-6 md:py-5"}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <div

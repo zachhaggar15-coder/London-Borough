@@ -114,15 +114,18 @@ export default function SalaryIndexPage() {
             showing an empty row.
           </p>
           <p>
-            Two things the percentages do not capture. Council tax and bills are
-            frequently bundled into a room-share rent and almost never into a
-            one-bed, which is worth £100–£150 a month in any honest comparison.
+            Two things the percentages do not capture. Ask which bills and council tax, if any, are included. Add only the amounts that fall to you when comparing offers.
             And travel is a real cost: a cheaper Zone 4 room on a slow route can
             end up costing more per month, and considerably more per week in
             time, than a dearer Zone 2 one.
           </p>
         </section>
 
+        <section className="my-8 space-y-3 rounded-lg border border-slate-800 bg-slate-900 p-5"><h2 className="text-xl font-semibold">Put a rent budget to work</h2><ul className="space-y-2 text-sm"><li><Link href="/guides/first-london-flatshare-budget" className="text-emerald-300 underline">First flatshare: see three worked budgets and the viewing shortlist</Link></li>
+<li><Link href="/guides/two-workplaces-one-room-budget" className="text-emerald-300 underline">Two workplaces: test a £950-per-room scenario</Link></li>
+<li><Link href="/guides/room-vs-studio-monthly-cost" className="text-emerald-300 underline">Room or studio: compare rent, bills and commute</Link></li>
+<li><Link href="/compare/bermondsey-vs-elephant-castle" className="text-emerald-300 underline">Sharing south of the river: Elephant &amp; Castle vs Bermondsey</Link></li>
+<li><Link href="/compare/wimbledon-vs-putney" className="text-emerald-300 underline">South-west London: Wimbledon vs Putney</Link></li></ul></section>
         {/*
           One table rather than a page per level. The per-level pages were
           the same template with a different number in (79% shared text),

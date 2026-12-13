@@ -11,15 +11,19 @@ import {
 } from "@/lib/analytics";
 import { gbp } from "@/lib/affordability";
 import { rankCouplesNeighbourhoods } from "@/lib/couples";
-import { couplesShortlistPath, shortlistWithinLimits } from "@/lib/couples-shortlist";
+import { couplesLimitReasons, couplesShortlistPath, shortlistWithinLimits, suggestOneCouplesRelaxation } from "@/lib/couples-shortlist";
 import { COUPLES_CONFIGS } from "@/lib/couples-config";
 import type { CityId } from "@/lib/cities";
+import { COMMUTE_MODEL_REVIEW_AS_OF, commuteSourceLabel } from "@/lib/commute-details";
+import { LONDON_SCENARIO } from "@/lib/london-scenario";
+import { RENT_MARKET_REVIEW_AS_OF } from "@/lib/data/rent-market";
 import { formatApproxMinutes } from "@/lib/format";
 import { PERSONALITIES } from "@/lib/personalities";
 import { isRoomRentBasis, RENT_BASIS_OPTIONS, rentBasisLabel } from "@/lib/rent";
-import type { Destination, Neighbourhood, PersonalityKey, RentBasis, UserQuery } from "@/lib/types";
+import type { CommuteEstimateSource, Destination, Neighbourhood, PersonalityKey, RentBasis, UserQuery } from "@/lib/types";
 
 type CommuteMap = Record<string, number | undefined>;
+type SourceMap = Record<string, CommuteEstimateSource | undefined>;
 
 /**
  * Everything this tool needs that differs between cities.
@@ -41,25 +45,28 @@ export type CouplesConfig = {
   defaultDestinationBId: string;
   defaultBudgetGbp: number;
   selectedRent: (n: Neighbourhood, basis: RentBasis) => number;
-  fetchCommute: (destination: Destination) => Promise<CommuteMap>;
+  fetchCommute: (destination: Destination) => Promise<{ commute: CommuteMap; sources: SourceMap }>;
   areaHref: (id: string) => string;
 };
 
-export default function CouplesClient({ city }: { city: CityId }) {
+export default function CouplesClient({ city, example = false }: { city: CityId; example?: boolean }) {
+  const sample = city === "london" && example ? LONDON_SCENARIO : null;
   const config = COUPLES_CONFIGS[city];
   const { neighbourhoods, destinations, selectedRent } = config;
-  const [destinationAId, setDestinationAId] = useState(config.defaultDestinationAId);
-  const [destinationBId, setDestinationBId] = useState(config.defaultDestinationBId);
-  const [maxA, setMaxA] = useState(45);
-  const [maxB, setMaxB] = useState(45);
-  const [budget, setBudget] = useState<number | null>(config.defaultBudgetGbp);
-  const [rentBasis, setRentBasis] = useState<RentBasis>("oneBedFlat");
+  const [destinationAId, setDestinationAId] = useState<string>(sample?.destinationA ?? config.defaultDestinationAId);
+  const [destinationBId, setDestinationBId] = useState<string>(sample?.destinationB ?? config.defaultDestinationBId);
+  const [maxA, setMaxA] = useState<number>(sample?.cap ?? 45);
+  const [maxB, setMaxB] = useState<number>(sample?.cap ?? 45);
+  const [budget, setBudget] = useState<number | null>(sample?.budget ?? config.defaultBudgetGbp);
+  const [rentBasis, setRentBasis] = useState<RentBasis>(sample?.rentBasis ?? "oneBedFlat");
   const [personality, setPersonality] = useState<PersonalityKey>("balanced");
   const [retryCount, setRetryCount] = useState(0);
   const [commuteState, setCommuteState] = useState<{
     key: string;
     commuteA: CommuteMap;
     commuteB: CommuteMap;
+    sourceA?: SourceMap;
+    sourceB?: SourceMap;
     failed?: boolean;
   }>({ key: "", commuteA: {}, commuteB: {} });
 
@@ -74,14 +81,7 @@ export default function CouplesClient({ city }: { city: CityId }) {
     Promise.all([fetchCommute(destinationA), fetchCommute(destinationB)])
       .then(([a, b]) => {
         if (cancelled) return;
-        setCommuteState({ key: commuteRequestKey, commuteA: a, commuteB: b });
-        if (hasFinderStarted(`couples:${city}`)) {
-          trackEventOnce(
-            ANALYTICS_EVENTS.finderCompleted,
-            { surface: "couples", city },
-            `finder-completed:couples:${city}:${commuteRequestKey}`,
-          );
-        }
+        setCommuteState({ key: commuteRequestKey, commuteA: a.commute, commuteB: b.commute, sourceA: a.sources, sourceB: b.sources });
       })
       .catch(() => {
         if (!cancelled) {
@@ -152,6 +152,20 @@ export default function CouplesClient({ city }: { city: CityId }) {
   );
 
   const roomBudget = isRoomRentBasis(rentBasis);
+  const resultCount = useMemo(
+    () => ranked.filter((item) => !item.isExcluded && item.commuteA != null && item.commuteB != null).length,
+    [ranked],
+  );
+  // Record seeing real results after a deliberate input change, not an
+  // automatic page view or an empty/error response. No inputs in the payload.
+  useEffect(() => {
+    if (!loading && !failed && resultCount > 0 && hasFinderStarted(`couples:${city}`)) {
+      trackEventOnce(ANALYTICS_EVENTS.finderCompleted, { surface: "couples", city, result_count: resultCount }, `completed:couples:${city}`);
+    }
+  }, [city, loading, failed, resultCount, budget, maxA, maxB, rentBasis, personality]);
+  const suggestions = !loading && !failed && city === "london"
+    ? suggestOneCouplesRelaxation(ranked, maxA, maxB, budget)
+    : null;
   const visible = loading || failed ? [] : ranked.filter((item) => !item.isExcluded).slice(0, 8);
   const shortlistIds = city === "london" && !loading && !failed
     ? shortlistWithinLimits(ranked, maxA, maxB, budget)
@@ -184,6 +198,13 @@ export default function CouplesClient({ city }: { city: CityId }) {
     >
       <aside className="rounded-lg border border-slate-800 bg-slate-900 p-5">
         <h2 className="mb-4 text-lg font-semibold">Two-person priorities</h2>
+        {sample && (
+          <button type="button" className="mb-3 text-sm text-emerald-300 underline" onClick={() => {
+            setDestinationAId(sample.destinationA); setDestinationBId(sample.destinationB);
+            setMaxA(sample.cap); setMaxB(sample.cap); setBudget(sample.budget);
+            setRentBasis(sample.rentBasis); setPersonality("balanced");
+          }}>Reset the fictional example</button>
+        )}
         <div className="space-y-4">
           <PersonControl
             label="Person A works near"
@@ -215,7 +236,7 @@ export default function CouplesClient({ city }: { city: CityId }) {
                     event.target.value === "" ? null : Number(event.target.value),
                   )
                 }
-                className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
+                className="min-h-11 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-base sm:text-sm"
               />
             </div>
           </Field>
@@ -223,7 +244,7 @@ export default function CouplesClient({ city }: { city: CityId }) {
             <select
               value={rentBasis}
               onChange={(event) => setRentBasis(event.target.value as RentBasis)}
-              className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
+              className="min-h-11 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-base sm:text-sm"
             >
               {RENT_BASIS_OPTIONS.map((basis) => (
                 <option key={basis} value={basis}>
@@ -261,6 +282,10 @@ export default function CouplesClient({ city }: { city: CityId }) {
             shared lifestyle fit. A one-sided 15/75-minute split is penalised
             heavily even if the average looks acceptable.
           </p>
+          <p className="mt-2 text-sm text-slate-200">
+            Caps: {maxA} min for Person A, {maxB} min for Person B.{" "}
+            {budget && budget > 0 ? `${gbp(budget)} per ${roomBudget ? "room per " : ""}month` : "No positive rent budget set"} · {rentBasisLabel(rentBasis)}.
+          </p>
         </div>
 
         {loading && (
@@ -275,6 +300,23 @@ export default function CouplesClient({ city }: { city: CityId }) {
             <button type="button" className="text-emerald-300 underline" onClick={() => setRetryCount((count) => count + 1)}>
               Try again
             </button>
+          </div>
+        )}
+
+        {city === "london" && !loading && !failed && shortlistIds.length < 3 && budget != null && budget > 0 && (
+          <div className="mb-4 space-y-2 rounded-lg border border-amber-900 bg-slate-900 p-4 text-sm">
+            <h3 className="font-semibold">Why there are fewer than three strict matches</h3>
+            <p>Some areas exceed one or both commute caps, some exceed rent, and missing commute estimates do not count as matches. Your current limits have not changed.</p>
+            {suggestions ? (
+              <button type="button" className="rounded border border-amber-700 px-3 py-2 text-amber-100" onClick={() => {
+                if (suggestions.field === "a") setMaxA(suggestions.value);
+                else if (suggestions.field === "b") setMaxB(suggestions.value);
+                else setBudget(suggestions.value);
+                trackEvent(ANALYTICS_EVENTS.finderFilterRelaxed, { city, surface: "couples", filter_type: suggestions.field === "budget" ? "rent" : "commute" });
+              }}>
+                {suggestions.field === "budget" ? "Try £100 more rent" : `Try +5 min for Person ${suggestions.field.toUpperCase()}`} only · {suggestions.extra} more {suggestions.extra === 1 ? "match" : "matches"}
+              </button>
+            ) : <p>No additional match from the small one-filter changes tested. Adjust one of the limits manually or try another area type.</p>}
           </div>
         )}
 
@@ -344,12 +386,12 @@ export default function CouplesClient({ city }: { city: CityId }) {
                 <Metric
                   label="Person A"
                   value={formatApproxMinutes(item.commuteA)}
-                  hint={destinationA.label}
+                  hint={`${destinationA.label} · ${commuteSourceLabel(commuteState.sourceA?.[item.neighbourhood.id])}`}
                 />
                 <Metric
                   label="Person B"
                   value={formatApproxMinutes(item.commuteB)}
-                  hint={destinationB.label}
+                  hint={`${destinationB.label} · ${commuteSourceLabel(commuteState.sourceB?.[item.neighbourhood.id])}`}
                 />
                 <Metric
                   label="Balance"
@@ -357,6 +399,12 @@ export default function CouplesClient({ city }: { city: CityId }) {
                   hint="Worst commute + fairness"
                 />
               </div>
+              {city === "london" && (
+                <p className="mt-2 text-xs text-slate-400">
+                  Area-to-hub journeys (London model reviewed {COMMUTE_MODEL_REVIEW_AS_OF}; TfL durations may be cached up to one day); modelled {roomBudget ? "room" : "whole-home"} rent, reviewed {roomBudget ? RENT_MARKET_REVIEW_AS_OF : item.neighbourhood.rent.asOf}. Not a live quote.
+                </p>
+              )}
+              {couplesLimitReasons(item, maxA, maxB, budget).length > 0 && <p className="mt-2 text-sm text-amber-200">Compromise: {couplesLimitReasons(item, maxA, maxB, budget).join("; ")}.</p>}
               <p className="mt-4 text-sm text-slate-300">{item.explanation}</p>
               <p className="mt-2 text-sm text-amber-200">{item.tradeoff}</p>
             </article>
@@ -388,7 +436,7 @@ function PersonControl({
         <select
           value={destinationId}
           onChange={(event) => onDestination(event.target.value)}
-          className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
+          className="min-h-11 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-base sm:text-sm"
         >
           {destinations.map((item) => (
             <option key={item.id} value={item.id}>
@@ -404,12 +452,13 @@ function PersonControl({
         </div>
         <input
           type="range"
+          aria-label={`${label.split(" works")[0]} maximum commute`}
           min={20}
           max={90}
           step={5}
           value={max}
           onChange={(event) => onMax(Number(event.target.value))}
-          className="w-full"
+          className="min-h-8 w-full"
         />
       </div>
     </div>

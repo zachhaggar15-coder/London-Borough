@@ -8,10 +8,14 @@ import {
   getComparePageData,
   getCommutePairPageData,
   getIndexableCompareSlugs,
+  getNeighbourhoodPageData,
   isIndexableCompareSlug,
   relatedComparisons,
   SITE_URL,
 } from "@/lib/seo-data";
+import { gbp } from "@/lib/affordability";
+import { rentEvidenceFor, VERIFIED_LINE_CHECK_DATE, VERIFIED_LINE_OPTIONS } from "@/lib/london-roadmap";
+import { selectedRentGbp } from "@/lib/rent";
 import { LIFESTYLE_LABELS } from "@/lib/types";
 import {
   RENT_MARKET_REVIEW_AS_OF,
@@ -60,8 +64,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Point canonical/OG at the canonical URL even when reached via a reversed slug.
   const canonicalSlug = canonicalCompareSlug(slug) ?? slug;
   const isIndexable = isIndexableCompareSlug(canonicalSlug);
-  const title = `${a.name} vs ${b.name} (${CONTENT_YEAR}): rent, transport & lifestyle`;
-  const description = `${a.name} vs ${b.name} (${CONTENT_YEAR}): one-bed rents £${a.rent.oneBedMedianGbp.toLocaleString()} vs £${b.rent.oneBedMedianGbp.toLocaleString()}/mo, plus transport, green space, nightlife and safety compared — and who each area suits.`;
+  const flatsharePair = [a.id, b.id].includes("elephant-castle") && [a.id, b.id].includes("bermondsey");
+  const title = flatsharePair
+    ? "Elephant & Castle vs Bermondsey for flatsharers: rent and commute"
+    : `${a.name} vs ${b.name} (${CONTENT_YEAR}): rent, transport & lifestyle`;
+  const description = flatsharePair
+    ? "Compare modelled room rent, the Bakerloo and Northern connections at Elephant & Castle, and Bermondsey’s Jubilee line for your real flatshare commute."
+    : `${a.name} vs ${b.name} (${CONTENT_YEAR}): one-bed rents £${a.rent.oneBedMedianGbp.toLocaleString()} vs £${b.rent.oneBedMedianGbp.toLocaleString()}/mo, plus transport, green space, nightlife and safety compared — and who each area suits.`;
 
   return {
     title,
@@ -382,6 +391,8 @@ export default async function ComparePage({ params }: Props) {
             </h1>
             <p className="text-lg text-slate-300 max-w-2xl">{introParagraph}</p>
           </header>
+
+          <RoomAndCommuteDecision a={a} b={b} />
 
           {(COMPARE_EDITORIAL[slug] ?? []).length > 0 && (
             <section className="mb-10 max-w-3xl">
@@ -864,5 +875,62 @@ export default async function ComparePage({ params }: Props) {
         </main>
       </div>
     </>
+  );
+}
+
+function RoomAndCommuteDecision({ a, b }: { a: NonNullable<ReturnType<typeof getComparePageData>>["a"]; b: NonNullable<ReturnType<typeof getComparePageData>>["b"] }) {
+  const ids = [a.id, b.id];
+  const flatshare = ids.includes("elephant-castle") && ids.includes("bermondsey");
+  const southWest = ids.includes("wimbledon") && ids.includes("putney");
+  if (!flatshare && !southWest) return null;
+
+  const rows = [a, b].map((area) => ({
+    area,
+    room: selectedRentGbp(area, "houseShareLowerEnd"),
+    oneBed: selectedRentGbp(area, "oneBedFlat"),
+    journeys: getNeighbourhoodPageData(area.id)?.commuteTimes ?? [],
+  }));
+  const cheaper = (key: "room" | "oneBed") =>
+    rows[0][key] === rows[1][key]
+      ? `Tie at ${gbp(rows[0][key])}/month`
+      : `${rows[0][key] < rows[1][key] ? rows[0].area.name : rows[1].area.name} by ${gbp(Math.abs(rows[0][key] - rows[1][key]))}/month`;
+  const destinations = flatshare ? ["marylebone", "bank", "canary-wharf"] : ["waterloo", "victoria", "bank"];
+  return (
+    <section className="mb-10 space-y-4 rounded-lg border border-slate-700 bg-slate-900 p-5">
+      <h2 className="text-xl font-semibold">{flatshare ? "Elephant & Castle vs Bermondsey for flatsharers" : "Which is cheaper, and which is faster?"}</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <h3 className="font-semibold">Cheaper rent (modelled)</h3>
+          <p className="mt-2 text-sm">Lower-band room: {cheaper("room")}.</p>
+          {!flatshare && <p className="text-sm">One-bed: {cheaper("oneBed")}.</p>}
+          {rows.map(({ area, room }) => {
+            const evidence = rentEvidenceFor(area.id, "houseShareLowerEnd");
+            return <p key={area.id} className="mt-2 text-sm">{area.name}: about {gbp(room)} per room/month.<span className="block text-xs text-slate-400">{evidence?.scope}; reviewed {evidence?.checked}.</span></p>;
+          })}
+        </div>
+        <div>
+          <h3 className="font-semibold">Faster journey (destination matters)</h3>
+          <ul className="mt-2 space-y-2 text-sm">
+            {destinations.map((id) => {
+              const first = rows[0].journeys.find((item) => item.destinationId === id);
+              const second = rows[1].journeys.find((item) => item.destinationId === id);
+              if (!first || !second) return null;
+              const winner = first.minutes === second.minutes ? "Tie" : first.minutes < second.minutes ? rows[0].area.name : rows[1].area.name;
+              return <li key={id}><strong>{first.destinationLabel}: {winner}</strong><span className="block text-xs text-slate-400">{rows[0].area.name} ~{first.minutes} min ({first.sourceLabel}); {rows[1].area.name} ~{second.minutes} min ({second.sourceLabel}).</span></li>;
+            })}
+          </ul>
+          <p className="mt-2 text-xs text-slate-400">London model reviewed {COMMUTE_MODEL_REVIEW_AS_OF}. Area-to-hub estimates, not door-to-door times.</p>
+        </div>
+      </div>
+      {flatshare && (
+        <div className="space-y-2 text-sm text-slate-300">
+          <p>Try Elephant &amp; Castle first if your daily journey favours its Bakerloo or Northern links; check Bermondsey if the Jubilee line is your main connection. For both, price the actual room including your share of bills, and walk from that door to your station.</p>
+          <p>Examples checked {VERIFIED_LINE_CHECK_DATE}: {VERIFIED_LINE_OPTIONS.filter((o) => ids.includes(o.area) && o.changes === 0).map((o, index) => (
+            <span key={o.destination}>{index > 0 ? "; " : ""}<a href={o.sources[0].url} className="text-emerald-300 underline">{o.from} to {o.to} ({o.instructions})</a></span>
+          ))}.</p>
+        </div>
+      )}
+      <p className="text-sm"><Link href="/guides/room-vs-studio-monthly-cost" className="text-emerald-300 underline">Compare rent, bills and your own commute costs</Link></p>
+    </section>
   );
 }
