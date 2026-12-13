@@ -21,6 +21,7 @@ import {
 import { provenanceLabel } from "@/lib/provenance";
 import { rentEvidenceFor, VERIFIED_LINE_CHECK_DATE, VERIFIED_LINE_OPTIONS } from "@/lib/london-roadmap";
 import { selectedRentGbp } from "@/lib/rent";
+import { PARKS, FACILITIES, ACCESS_NOTES } from "@/lib/area-evidence";
 import { gbp } from "@/lib/affordability";
 import { CONTENT_YEAR } from "@/lib/site-config";
 import { councilTaxForBorough, formatPounds } from "@/lib/council-tax";
@@ -119,6 +120,11 @@ export default async function NeighbourhoodPage({ params }: Props) {
   // Typical room-in-a-share cost, so the page answers the sharer's budget
   // question alongside the one- and two-bed figures.
   const roomRent = roomRentFor(n);
+  const areaEvidence = [
+    ...PARKS.filter(x=>x.areaId===slug).map(x=>({...x,href:"/area-evidence/parks-and-running"})),
+    ...FACILITIES.filter(x=>x.areaId===slug).map(x=>({...x,href:"/area-evidence/free-facilities"})),
+    ...ACCESS_NOTES.filter(x=>x.areaId===slug).map(x=>({...x,href:"/area-evidence/walking-barriers"})),
+  ];
   const rentScope = rentEvidenceFor(slug, "houseShareLowerEnd");
   const starterRoom = selectedRentGbp(n, "houseShareLowerEnd");
   const verifiedRoute = ["kilburn", "wood-green"].includes(slug)
@@ -318,6 +324,9 @@ export default async function NeighbourhoodPage({ params }: Props) {
             </p>
           </header>
 
+          {areaEvidence.length>0&&<section className="mb-8 rounded border border-slate-800 bg-slate-900 p-4">
+            <h2 className="font-semibold">Nearby places and access checks</h2><ul className="mt-2 space-y-2 text-sm">{areaEvidence.map(x=><li key={x.name}><Link href={x.href} className="text-emerald-300 underline">{x.name}</Link><p className="text-slate-300">{x.note}</p></li>)}</ul>
+          </section>}
           {/* Quick stats */}
           <section className="grid grid-cols-2 gap-4 sm:grid-cols-5 mb-12">
             {[

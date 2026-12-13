@@ -144,7 +144,7 @@ export default function CommuteIndexPage() {
             Open the discovery tool →
           </Link>
         </section>
-              <section className="my-8 space-y-3 rounded-lg border border-slate-800 bg-slate-900 p-5"><h2 className="text-xl font-semibold">Prefer fewer changes?</h2><ul className="space-y-2 text-sm"><li><Link href="/commute/fewer-changes" className="text-emerald-300 underline">See verified direct and low-change London routes</Link></li>
+              <section className="my-8 space-y-3 rounded-lg border border-slate-800 bg-slate-900 p-5"><h2 className="text-xl font-semibold">Prefer fewer changes?</h2><ul className="space-y-2 text-sm"><li><Link href="/travel/step-free" className="text-emerald-300 underline">Plan step-free travel and check lifts</Link></li><li><Link href="/travel/late-shift" className="text-emerald-300 underline">Compare example routes for late shifts</Link></li><li><Link href="/travel/tube-alternatives" className="text-emerald-300 underline">Find checked bus-first examples</Link></li><li><Link href="/travel/waterloo-commuter-towns" className="text-emerald-300 underline">Compare three railway stations for Waterloo</Link></li><li><Link href="/commute/fewer-changes" className="text-emerald-300 underline">See verified direct and low-change London routes</Link></li>
 <li><Link href="/guides/two-workplaces-one-room-budget" className="text-emerald-300 underline">Compare two commutes on a room budget</Link></li></ul></section>
 </main>
     </div>

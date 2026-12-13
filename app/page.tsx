@@ -121,6 +121,8 @@ export default function HomePage() {
         <HomeClient />
       </div>
       <nav aria-label="London planning guides" className="mx-auto flex max-w-5xl flex-wrap gap-4 px-6 pt-5 text-sm text-emerald-300">
+        <Link href="/planning" className="font-semibold underline">All London planning tools</Link>
+        <Link href="/area-evidence" className="underline">Area evidence and source dates</Link>
         <Link href="/guides/two-workplaces-one-room-budget" className="underline">Two workplaces, one room budget</Link>
         <Link href="/guides/room-vs-studio-monthly-cost" className="underline">Room vs studio costs</Link>
         <Link href="/guides/first-london-flatshare-budget" className="underline">First flatshare budget and viewing checklist</Link>

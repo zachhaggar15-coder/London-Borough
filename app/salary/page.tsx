@@ -121,7 +121,7 @@ export default function SalaryIndexPage() {
           </p>
         </section>
 
-        <section className="my-8 space-y-3 rounded-lg border border-slate-800 bg-slate-900 p-5"><h2 className="text-xl font-semibold">Put a rent budget to work</h2><ul className="space-y-2 text-sm"><li><Link href="/guides/first-london-flatshare-budget" className="text-emerald-300 underline">First flatshare: see three worked budgets and the viewing shortlist</Link></li>
+        <section className="my-8 space-y-3 rounded-lg border border-slate-800 bg-slate-900 p-5"><h2 className="text-xl font-semibold">Put a rent budget to work</h2><ul className="space-y-2 text-sm"><li><Link href="/planning/office-travel" className="text-emerald-300 underline">Compare fares for two, three or five office days</Link></li><li><Link href="/planning/rent-travel-break-even" className="text-emerald-300 underline">See when cheaper rent stops saving money</Link></li><li><Link href="/planning/campus-budget" className="text-emerald-300 underline">Work out a budget for a London campus</Link></li><li><Link href="/guides/first-london-flatshare-budget" className="text-emerald-300 underline">First flatshare: see three worked budgets and the viewing shortlist</Link></li>
 <li><Link href="/guides/two-workplaces-one-room-budget" className="text-emerald-300 underline">Two workplaces: test a £950-per-room scenario</Link></li>
 <li><Link href="/guides/room-vs-studio-monthly-cost" className="text-emerald-300 underline">Room or studio: compare rent, bills and commute</Link></li>
 <li><Link href="/compare/bermondsey-vs-elephant-castle" className="text-emerald-300 underline">Sharing south of the river: Elephant &amp; Castle vs Bermondsey</Link></li>
