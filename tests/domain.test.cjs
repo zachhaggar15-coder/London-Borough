@@ -943,3 +943,71 @@ test("guides are substantial, uniquely slugged and internally consistent", () =>
     }
   }
 });
+
+test("London couples shortlist keeps only up to three picks within both hard limits", () => {
+  const { shortlistWithinLimits } = jiti("../lib/couples-shortlist.ts");
+  const candidate = (id, commuteA, commuteB, selectedRentGbp, isExcluded = false) => ({
+    neighbourhood: { id }, commuteA, commuteB, selectedRentGbp, isExcluded,
+  });
+  const ranked = [
+    candidate("over-rent", 20, 20, 951),
+    candidate("over-person-b", 15, 36, 875),
+    candidate("over-person-a", 36, 15, 875),
+    candidate("no-commute", null, 20, 800),
+    candidate("no-rent", 20, 20, 0),
+    candidate("excluded", 20, 20, 875, true),
+    candidate("a", 35, 35, 950),
+    candidate("b", 25, 20, 900),
+    candidate("c", 15, 30, 800),
+    candidate("d", 15, 15, 825),
+  ];
+  assert.deepEqual(shortlistWithinLimits(ranked, 35, 35, 950), ["a", "b", "c"]);
+  assert.deepEqual(shortlistWithinLimits(ranked, 35, 35, null), []);
+  assert.deepEqual(shortlistWithinLimits(ranked, 35, 35, 0), []);
+  assert.deepEqual(shortlistWithinLimits(ranked, 10, 10, 950), []);
+});
+
+test("London shortlist URL shares only public area slugs plus the rent category", () => {
+  const { couplesShortlistPath, readCouplesShortlist } = jiti("../lib/couples-shortlist.ts");
+  const areas = new Set(["wood-green", "kilburn", "camden"]);
+  const path = couplesShortlistPath(["wood-green", "kilburn"], "houseShareLowerEnd");
+  const url = new URL(path, "https://example.com");
+  assert.equal(url.pathname, "/couples/shortlist");
+  assert.deepEqual(Array.from(url.searchParams.keys()), ["areas", "rent"]);
+  assert.deepEqual(readCouplesShortlist(url.searchParams.get("areas"), url.searchParams.get("rent"), areas), {
+    areaIds: ["wood-green", "kilburn"], rentBasis: "houseShareLowerEnd",
+  });
+  for (const malformed of [undefined, "", "kilburn,kilburn", ["kilburn"], "__proto__", "kilburn,missing", "a".repeat(211)]) {
+    assert.equal(readCouplesShortlist(malformed, "houseShareLowerEnd", areas), null);
+  }
+  assert.equal(readCouplesShortlist("kilburn", "private-budget", areas), null);
+});
+
+test("two London workplaces, £950 per room and 35 minutes yields an honest shortlist", async () => {
+  const { getStaticRoutingProvider } = jiti("../lib/commute.ts");
+  const { shortlistWithinLimits } = jiti("../lib/couples-shortlist.ts");
+  const origins = NEIGHBOURHOODS.map((area) => ({ id: area.id, centroid: area.centroid }));
+  const provider = getStaticRoutingProvider();
+  const [commuteA, commuteB] = await Promise.all(
+    ["canary-wharf", "kings-cross"].map((id) =>
+      provider.commuteMatrixFrom(origins, DESTINATIONS_BY_ID[id].centroid),
+    ),
+  );
+  const rentBasis = "houseShareLowerEnd";
+  const ranked = rankCouplesNeighbourhoods(NEIGHBOURHOODS, {
+    commuteA,
+    commuteB,
+    maxCommuteA: 35,
+    maxCommuteB: 35,
+    monthlyRentBudgetGbp: 950,
+    rentBasis,
+    sharedQuery: { ...query, monthlyRentBudgetGbp: 950, rentBasis },
+  });
+  const ids = shortlistWithinLimits(ranked, 35, 35, 950);
+  assert.equal(ids.length, 3);
+  for (const id of ids) {
+    assert.ok(commuteA[id] <= 35);
+    assert.ok(commuteB[id] <= 35);
+    assert.ok(selectedRentGbp(NEIGHBOURHOODS.find((area) => area.id === id), rentBasis) <= 950);
+  }
+});
