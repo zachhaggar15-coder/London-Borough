@@ -33,6 +33,18 @@ import { POSH_ANSWERS } from "@/lib/data/editorial/posh";
 type Props = { params: Promise<{ slug: string }> };
 
 const SEARCH_INTENT_TITLES: Record<string, string> = {
+  "borough": "Living in Borough, Southwark: Borough vs London Bridge Stations",
+  "barnes": "Living in Barnes: Barnes vs Barnes Bridge for Your Commute",
+  "kingston": "Living in Kingston upon Thames: Rail, Rent & Station Walks",
+  "marylebone-area": "Living in Marylebone: Marylebone vs Baker Street for Renters",
+  "dalston": "Living in Dalston: Dalston Junction vs Dalston Kingsland",
+  "greenwich": "Living in Greenwich: Rail and DLR vs North Greenwich Tube",
+  "swiss-cottage": "Living in Swiss Cottage: Jubilee Line, Rent & Nearby Options",
+  "holloway": "Living in Holloway: Piccadilly Line vs Upper Holloway Overground",
+  "kennington": "Living in Kennington: Northern Line Branches, Rent & Commute",
+  "east-dulwich": "Living in East Dulwich: Rail, Rent & the Walk to the Station",
+  "lewisham": "Living in Lewisham: National Rail vs DLR for Your Commute",
+  "hackney-central": "Living near Hackney Central: Central vs Hackney Downs",
   cricklewood: "Living in Cricklewood: Thameslink, Rent & Station Walks",
   stratford: "Living in Stratford: Stratford vs Stratford International",
   deptford: "Living in Deptford: Rail vs Deptford Bridge DLR & Rent",
@@ -68,6 +80,18 @@ const LIVING_ANSWERS: Partial<Record<string, string>> = {
 };
 
 const LIVING_EXPERIMENT_OPENERS: Partial<Record<string, string>> = {
+  "borough": "This guide covers the Borough neighbourhood in Southwark, not a whole London borough. For a flat near Borough station, compare its Northern line journey with the walk to London Bridge for Jubilee line or National Rail connections.",
+  "barnes": "Check whether the flat is nearer Barnes or Barnes Bridge before comparing commutes. They are separate railway stations, so use the one you can realistically walk to and check whether the train serves your destination.",
+  "kingston": "Start with the walk to Kingston station and check trains towards Waterloo for your usual hours. Compare that full journey with a listing nearer another station before deciding whether the riverside location is worth the trade-off.",
+  "marylebone-area": "For a flat here, compare the walk to Marylebone for the Bakerloo line with Baker Street for other Tube lines, including the Jubilee and Metropolitan. This is a guide to living in the area, so use your actual street when comparing the stations.",
+  "dalston": "Dalston Junction is on the Windrush line and Dalston Kingsland is on the Mildmay line. They are separate stations: check which serves your destination before assuming a listing near one is equally convenient for the other.",
+  "greenwich": "Greenwich station offers National Rail and the DLR. North Greenwich is a different station on the Jubilee line. Map the walk or bus journey from the flat first, particularly if your commute depends on the Jubilee line.",
+  "swiss-cottage": "Use Swiss Cottage station for the Jubilee line, and check the walk to Finchley Road if the Metropolitan line would suit your commute better. Test both journeys from the address rather than comparing station-to-station times alone.",
+  "holloway": "Holloway Road is on the Piccadilly line, while Upper Holloway is an Overground station. Check which is actually useful from the flat, especially if a listing gives an area name but does not name the station.",
+  "kennington": "For a flat near Kennington station, check whether your northbound trip needs the Bank or Charing Cross branch of the Northern line. Compare the full door-to-door route at your regular hours rather than treating every northbound train as interchangeable.",
+  "east-dulwich": "Start by checking the walk from the flat to East Dulwich railway station. If the walk is longer than you want, compare the bus leg and any change on your actual commute before ruling the area in or out.",
+  "lewisham": "Lewisham station has National Rail and the DLR. Compare both for your destination and check the walking leg from each flat; a better train time may not make up for a longer walk or a change.",
+  "hackney-central": "Hackney Central and Hackney Downs are linked but serve different Overground routes. Use the station your journey actually needs, then check the door-to-platform walk before comparing local listings.",
   cricklewood: "Start with the walk from the flat to Cricklewood station, then check which Thameslink trains serve your destination. If a listing mentions the Tube, map that walk separately before comparing it with the rail option.",
   stratford: "For the Central, Jubilee or Elizabeth line, plan your commute from Stratford station. Stratford International is a different station, with its own DLR stop. Check the walking route to the station you actually need before shortlisting a flat.",
   deptford: "Deptford rail station is on Deptford High Street; Deptford Bridge is a separate DLR station. Test your usual journey from each one, then compare the door-to-station walk from the flat rather than judging both by the same commute.",
