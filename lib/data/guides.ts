@@ -514,19 +514,19 @@ export const GUIDES: Guide[] = [
   // ────────────────────────────────────────────────────────────────
   {
     slug: "london-tube-zones-explained",
-    h1: "London tube zones, explained",
-    metaTitle: "London tube zones explained: fares, caps & where to live",
+    h1: "London Tube zones: how they work",
+    metaTitle: "London Tube Zones 1–9: Map, Fares and Daily Caps",
     metaDescription:
-      "What London's travel zones mean, what they cost in 2026, and how far out you can live before the commute stops being worth the cheaper rent.",
+      "See how London Tube zones 1–9 work, open the official Tube map, and check the fare and daily cap for your actual commute.",
     summary:
       "What the zones cost, how capping works, and where the rent saving stops paying for the commute.",
     category: "Transport",
     published: "2026-09-04",
-    updated: "2026-09-04",
+    updated: "2026-12-14",
     readMinutes: 7,
     intro: [
-      "London's fare system is built on concentric zones numbered 1 to 9, with Zone 1 covering the centre. Almost every decision about where to live in London runs into them, because they set both what you pay to travel and, indirectly, what you pay in rent.",
-      "This is how they work, what they cost in 2026, and how to judge whether moving a zone further out is actually saving you money.",
+      "Zone 1 covers central London. Zones 2–6 extend out from it; zones 7–9 cover some stations farther out. Check your exact stations on the official Tube map, then check your journey fare: the zone alone does not tell you how long your commute takes.",
+      "If you’re deciding where to rent, compare the actual door-to-door journey and monthly travel bill before paying more to live in a lower-numbered zone.",
     ],
     sections: [
       {
@@ -540,19 +540,16 @@ export const GUIDES: Guide[] = [
       {
         heading: "What it costs in 2026",
         paragraphs: [
-          "The fare you pay depends on which zones you travel through, whether you travel at peak time, and how you pay. Contactless and Oyster pay-as-you-go are always cheaper than a paper single, and there is no meaningful difference between contactless and Oyster for adult fares.",
-          "The number that matters most for commuting is the daily cap: once your fares reach it, everything else that day is free. The Zone 1–2 cap is £8.90, and it is the same peak and off-peak. Caps run from 04:30 to 04:29 the following morning, so a late night out counts against the day it started.",
-          "Buses are separate and much cheaper, with their own lower daily cap, and a bus journey does not count towards your Tube zone cap. If your commute can be done partly by bus, it often should be.",
+          "Use TfL’s Single Fare Finder for your actual stations, time of day and payment option. A daily cap is the most you pay for qualifying journeys that day; it is not the fare for a single journey.",
+          "Check the current TfL fare and cap tables before using a figure in a budget. Use the same card or device throughout to make sure eligible journeys count together.",
         ],
-        callout:
-          "Weekly capping also applies on contactless if you use the same card all week — worth knowing if you commute five days, because it can beat buying a Travelcard outright.",
       },
       {
         heading: "The trade you are actually making",
         paragraphs: [
-          "The standard advice is that moving out a zone saves you rent. It does — the rent gradient across London is steep, and moving from Zone 2 to Zone 3 in the same corridor commonly saves £150 to £250 a month on a room.",
+          "Moving farther out can cut rent, but the zone boundary doesn’t guarantee a saving. Compare two actual listings, including bills.",
           "But you pay for it twice: once in fares, and once in time. A Zone 1–3 daily cap is higher than Zone 1–2, so five days a week adds up over a month. And an extra fifteen minutes each way is two and a half hours a week, or roughly five full days a year spent on a train.",
-          "The arithmetic usually still favours moving out, at least as far as Zone 3, because the rent saving is larger than the fare increase. Past Zone 4 it gets less clear, and the time cost starts to dominate the money.",
+          "For example, if you save £120 a month on rent but pay £35 more for travel, you’re £85 ahead before valuing extra journey time. This is an illustration, not a claim about current rents or fares.",
         ],
       },
       {
@@ -563,22 +560,30 @@ export const GUIDES: Guide[] = [
           "So check the actual journey, on the actual line, at the actual time you would travel. Zone tells you what the ticket costs; only the route tells you what your morning looks like.",
         ],
       },
+      {
+        heading: "Check two real addresses before you book a viewing",
+        paragraphs: [
+          "Write down the nearest station you would realistically use from each address. It is often worth checking a second station too: a slightly longer walk may put you on a different line, avoid a change or give you a better option when a service is disrupted.",
+          "Look up both journeys at the time you would normally leave for work, including the walk at both ends. Try the return journey separately if you work late or start early. If either option needs a change, check where the platforms are and whether the interchange works for your access needs.",
+          "Use the fare for your real trip and your usual number of office days. A Monday-to-Friday commuter and somebody who goes in twice a week may make different choices from the same two addresses. Keep the monthly rent and the time spent travelling in separate columns so the trade-off stays visible.",
+        ],
+      },
     ],
     faqs: [
       {
-        question: "How much is the Zone 1–2 daily cap in 2026?",
+        question: "Where do I find the current Zone 1–2 daily cap?",
         answer:
-          "£8.90 on contactless or Oyster pay as you go, the same at peak and off-peak times. Once your fares reach that figure in a single day, further journeys within those zones cost nothing until the cap window resets at 04:30.",
+          "Use TfL’s current adult caps table and find the row covering Zones 1 and 2. If you only make one return journey, check that specific fare as you may pay less than the cap.",
       },
       {
         question: "Is it cheaper to live in Zone 3 than Zone 2?",
         answer:
-          "Usually yes, overall. The rent saving from moving out one zone in the same corridor commonly runs to £150–£250 a month on a room, which is comfortably more than the increase in fares. The real cost is time rather than money, and that becomes the binding constraint further out than Zone 3.",
+          "Not necessarily. Compare actual rent and bills at each address, add the expected monthly travel cost, and account for extra journey time.",
       },
       {
         question: "Do buses count towards the Tube daily cap?",
         answer:
-          "No. Buses and trams have their own separate, lower daily cap, and bus journeys do not count towards your Tube and rail zone cap. If part of your commute can be done by bus it is often noticeably cheaper.",
+          "Bus- and tram-only travel has its own cap. If you also take the Tube or train, use TfL’s mixed-mode capping guidance rather than assuming the bus cap applies to the whole day.",
       },
       {
         question: "Which zone is central London?",
@@ -587,6 +592,9 @@ export const GUIDES: Guide[] = [
       },
     ],
     related: [
+      { href: "https://tfl.gov.uk/maps/track/tube", label: "TfL: official Tube map" },
+      { href: "https://tfl.gov.uk/fares/find-fares/tube-and-rail-fares", label: "TfL: current Tube and rail fares and caps" },
+      { href: "/planning/rent-travel-break-even", label: "Compare rent and travel costs" },
       { href: "/commute", label: "Best areas for your commute" },
       { href: "/london-rent-index", label: "How rent varies by area" },
       { href: "/neighbourhoods", label: "Browse areas by zone" },
