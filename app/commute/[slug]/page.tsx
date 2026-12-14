@@ -33,6 +33,9 @@ const LONDON_BRIDGE_SHORTLIST = [
   },
 ];
 
+const LONDON_BRIDGE_ANSWER =
+  "Start with Bermondsey for a one-stop Jubilee line ride, Greenwich for a direct train and green space, or Tooting for the lowest estimated one-bed rent of these three. From Tooting, take a Bank-branch Northern line train.";
+
 const shortlistCurrency = new Intl.NumberFormat("en-GB", {
   style: "currency",
   currency: "GBP",
@@ -61,11 +64,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const fastest = [...data.topPicks].sort((a, b) => a.minutes - b.minutes)[0];
 
   const title =
-    under30 >= 3
+    slug === "london-bridge"
+      ? "Where to Live for London Bridge: 3 Direct Commutes"
+      : under30 >= 3
       ? `${under30} areas under 30 minutes from ${data.destinationLabel} (${CONTENT_YEAR})`
       : `Best areas to live for commuting to ${data.destinationLabel} (${CONTENT_YEAR})`;
 
-  const description = cheapest && fastest
+  const description = slug === "london-bridge"
+    ? "Compare three direct commutes to London Bridge from Bermondsey, Greenwich and Tooting, with estimated rents and route trade-offs."
+    : cheapest && fastest
     ? `Where to live for a ${data.destinationLabel} commute: ${fastest.name} is fastest at about ${fastest.minutes} minutes, and ${cheapest.name} the cheapest at £${cheapest.oneBedRent.toLocaleString()}/month for a one-bed. ${data.topPicks.length} areas ranked by commute time, rent and transport.`
     : `The best London neighbourhoods for commuting to ${data.destinationLabel}. Ranked by commute time, with rent prices and transport options.`;
 
@@ -212,6 +219,9 @@ export default async function CommutePage({ params }: Props) {
             <h1 className="text-4xl font-bold tracking-tight mb-4">
               Best areas to live for commuting to {destinationLabel}
             </h1>
+            {slug === "london-bridge" && (
+              <p className="mb-3 text-lg text-slate-300 max-w-2xl">{LONDON_BRIDGE_ANSWER}</p>
+            )}
             <p className="text-lg text-slate-300 max-w-2xl">
               {bands.flatMap((b) => b.neighbourhoods).length} London
               neighbourhoods ranked by estimated typical commute time to{" "}
