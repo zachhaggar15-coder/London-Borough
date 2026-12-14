@@ -18,9 +18,9 @@ Google Search Console Web, 15 Nov–12 Dec 2026. Impressions / mean position (no
 | /neighbourhoods/borough |273|25.3|Next: check query ambiguity (Borough neighbourhood vs borough-level searches)|
 | /boroughs/bexley |273|26.7|Next: borough-wide vs station-specific transport examples|
 | /neighbourhoods/leyton |271|22.4|Holdout: sister area for Walthamstow; review after clean comparison window|
-| /neighbourhoods/cricklewood |260|23.5|Next: contrast rail station and alternative Tube access by actual address|
-| /neighbourhoods/stratford |192|32.3|Next: distinguish Stratford and Stratford International routes|
-| /neighbourhoods/deptford |174|35.7|Next: disambiguate Deptford rail and Deptford Bridge DLR|
+| /neighbourhoods/cricklewood |260|23.5|Third draft: verify station walks and Thameslink destination before assuming Tube access|
+| /neighbourhoods/stratford |192|32.3|Third draft: distinguish Stratford and Stratford International for commuters|
+| /neighbourhoods/deptford |174|35.7|Third draft: disambiguate Deptford High Street rail and Deptford Bridge DLR|
 | /neighbourhoods/barnes |168|31.6|Next: compare station walks and riverside trade-offs|
 | /neighbourhoods |168|46.6|Next: check hub query intent and improve orientation, not generic copy|
 | /neighbourhoods/kingston |167|42.2|Next: route-to-terminus planning, conditional on source check|
@@ -45,3 +45,8 @@ Google Search Console Web, 15 Nov–12 Dec 2026. Impressions / mean position (no
 ## Second renter cohort (14 Dec 2026)
 
 Islington, Ealing, Kensington and Maida Vale predate Nov 30. Publish only after approval and preview checks. The dated page-level Search Console baseline above is not a claim about any individual query. Verify station services against the [TfL Tube and rail map](https://tfl.gov.uk/maps/track/tube) and [Elizabeth line route](https://tfl.gov.uk/elizabeth-line/route/elizabeth/). Leave Wood Green and Leyton unchanged for directional comparison; evaluate the same four URLs only after recrawl and 28 complete days.
+
+
+## Third renter cohort (14 Dec 2026)
+
+Cricklewood (260 impressions / 23.5 mean position), Stratford (192 / 32.3) and Deptford (174 / 35.7) were already present in October. Source checks: [Cricklewood departures](https://www.nationalrail.co.uk/live-trains/departures/cricklewood/), [Stratford station](https://tfl.gov.uk/overground/stop/910GSTFD/stratford-london-rail-station), [TfL network map](https://tfl.gov.uk/maps/track/tube), [Deptford rail](https://www.nationalrail.co.uk/stations/deptford/) and [Deptford Bridge DLR](https://tfl.gov.uk/hub/stop/940GZZDLDEP/). No fare, timetable, rent or safety estimate changes. Keep Leyton unchanged as a directional reference and compare the same three URLs after recrawl and 28 complete days.

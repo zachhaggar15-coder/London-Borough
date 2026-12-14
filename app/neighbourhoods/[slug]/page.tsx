@@ -33,6 +33,9 @@ import { POSH_ANSWERS } from "@/lib/data/editorial/posh";
 type Props = { params: Promise<{ slug: string }> };
 
 const SEARCH_INTENT_TITLES: Record<string, string> = {
+  cricklewood: "Living in Cricklewood: Thameslink, Rent & Station Walks",
+  stratford: "Living in Stratford: Stratford vs Stratford International",
+  deptford: "Living in Deptford: Rail vs Deptford Bridge DLR & Rent",
   bermondsey: "Living in Bermondsey: London Bridge Commute & Renting",
   fulham: "Living in Fulham, London: Tube, Rent & Riverside",
   sutton: "Living in Sutton, London: Rail Commute, Rent & Area Guide",
@@ -65,6 +68,9 @@ const LIVING_ANSWERS: Partial<Record<string, string>> = {
 };
 
 const LIVING_EXPERIMENT_OPENERS: Partial<Record<string, string>> = {
+  cricklewood: "Start with the walk from the flat to Cricklewood station, then check which Thameslink trains serve your destination. If a listing mentions the Tube, map that walk separately before comparing it with the rail option.",
+  stratford: "For the Central, Jubilee or Elizabeth line, plan your commute from Stratford station. Stratford International is a different station, with its own DLR stop. Check the walking route to the station you actually need before shortlisting a flat.",
+  deptford: "Deptford rail station is on Deptford High Street; Deptford Bridge is a separate DLR station. Test your usual journey from each one, then compare the door-to-station walk from the flat rather than judging both by the same commute.",
   "islington": "Choose between Angel for the Northern line and Highbury & Islington for the Victoria line. Compare the walk from each flat and visit at the time you’d normally come home; Upper Street is busier at night than the residential streets off it.",
   "ealing": "Check whether the flat is actually closer to Ealing Broadway or West Ealing. Both have Elizabeth line service, but Ealing Broadway also has the Central and District lines. Compare the walking leg and check which trains stop at your station at commute time.",
   "kensington": "Compare High Street Kensington with South Kensington before choosing a flat. Both have District and Circle line service, but South Kensington adds the Piccadilly line. Try the walk to the station you’d use most and compare like-for-like rent estimates.",
