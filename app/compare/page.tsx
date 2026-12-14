@@ -13,12 +13,12 @@ import {
 } from "@/lib/data/rent-market";
 
 export const metadata: Metadata = {
-  title: "Compare London neighbourhoods — rent, transport & lifestyle",
+  title: "Compare London Areas: Rent, Commutes & Trade-offs",
   description:
     "Side-by-side London neighbourhood comparisons for rent, transport, safety, green space, nightlife and overall liveability.",
   alternates: { canonical: `${SITE_URL}/compare` },
   openGraph: {
-    title: "Compare London neighbourhoods — rent, transport & lifestyle",
+    title: "Compare London Areas: Rent, Commutes & Trade-offs",
     description:
       "Head-to-head London area guides that compare rent, transport, safety, green space, nightlife and overall liveability.",
     url: `${SITE_URL}/compare`,
@@ -118,9 +118,10 @@ export default function CompareIndexPage() {
               Compare London neighbourhoods
             </h1>
             <p className="text-lg text-slate-300 max-w-3xl">
-              Side-by-side guides for deciding between London areas, with rent,
-              transport, lifestyle scores, safety, green space and plain-English
-              recommendations.
+              Choosing between two London areas? Start with monthly rent and your
+              regular commute, then compare what you get locally. For example,
+              see <Link href="/compare/wimbledon-vs-putney" className="text-emerald-300 underline">Wimbledon vs Putney</Link>
+              {" "}for separate answers on cheaper rent and faster journeys.
             </p>
           </header>
 
