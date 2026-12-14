@@ -33,8 +33,13 @@ import { POSH_ANSWERS } from "@/lib/data/editorial/posh";
 type Props = { params: Promise<{ slug: string }> };
 
 const SEARCH_INTENT_TITLES: Record<string, string> = {
+  bermondsey: "Living in Bermondsey: London Bridge Commute & Renting",
+  fulham: "Living in Fulham, London: Tube, Rent & Riverside",
+  sutton: "Living in Sutton, London: Rail Commute, Rent & Area Guide",
+  walthamstow: "Living in Walthamstow: Victoria Line, Rent & Local Trade-offs",
+  shoreditch: "Is Shoreditch Expensive to Live In? Rent & Noise Trade-offs",
+
   archway: `Living in Archway: rent, Tube & area guide (${CONTENT_YEAR})`,
-  bermondsey: `Living in Bermondsey: rent, commute & area guide (${CONTENT_YEAR})`,
   // Search Console (Sept 2026): these pages rank on page one for "is X
   // posh?" / "is X expensive?" but a generic title drew no clicks. The title
   // names the question; the page answers it in an H2 and the FAQ schema.
@@ -43,12 +48,19 @@ const SEARCH_INTENT_TITLES: Record<string, string> = {
   richmond: `Is Richmond posh? Living in Richmond: rent & area guide (${CONTENT_YEAR})`,
   tooting: `Is Tooting posh? Living in Tooting: rent & area guide (${CONTENT_YEAR})`,
   hammersmith: `Is Hammersmith expensive? Rent, transport & area guide (${CONTENT_YEAR})`,
-  shoreditch: `Is Shoreditch expensive? Rent, transport & area guide (${CONTENT_YEAR})`,
 };
 
 // Pages whose title asks "is X expensive?": the description leads with the
 // answer instead of the generic summary.
 const EXPENSIVE_INTENT = new Set(["hammersmith", "shoreditch"]);
+
+const LIVING_EXPERIMENT_OPENERS: Partial<Record<string, string>> = {
+  bermondsey: "Shortlist Bermondsey if you want the Jubilee line or a walk to London Bridge. Compare addresses near Bermondsey station with those closer to London Bridge: the best option depends on your actual walk, what you can rent and how often you need larger green spaces.",
+  fulham: "Shortlist Fulham if a District line commute and access to the Thames matter to you. Check the walk from each listing to Fulham Broadway and whether your normal journey needs a change before comparing rent and bills.",
+  sutton: "Shortlist Sutton if a National Rail commute from Zone 5 works at your usual travel times. Check the station walk and last train you could realistically catch, then compare the total rent and travel cost with a nearer option.",
+  walthamstow: "Shortlist Walthamstow if you want a direct Victoria line commute and access to the Wetlands. Compare the walk from your listing to Walthamstow Central with a listing near Leyton on the Central line: the better area can change with your workplace.",
+  shoreditch: "Shortlist Shoreditch if walking towards the City and having nightlife nearby matter more to you than quiet evenings. Check the dated rent estimate below against live listings and visit your exact street after dark before deciding whether the trade-off suits you.",
+};
 
 export const dynamicParams = false;
 
@@ -72,11 +84,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const rentFacts = `one-bed rent around £${n.rent.oneBedMedianGbp.toLocaleString()}/month, ${zoneStr}, commute times, council tax and the trade-offs.`;
   const { oneBed: londonMedianOneBed } = londonRentMedians();
   const rentVsMedian = n.rent.oneBedMedianGbp - londonMedianOneBed;
+  const opening = LIVING_EXPERIMENT_OPENERS[slug]?.split(". ")[0]?.replace(/\.$/, "");
   const description = POSH_ANSWERS[slug]
     ? `${POSH_ANSWERS[slug].short} Plus ${rentFacts}`
     : EXPENSIVE_INTENT.has(slug)
       ? `${rentVsMedian > 0 ? "Yes" : "Not especially"}: a one-bed in ${n.name} averages £${n.rent.oneBedMedianGbp.toLocaleString()}/month, £${Math.abs(rentVsMedian).toLocaleString()} ${rentVsMedian > 0 ? "above" : "below"} the London median. Plus ${zoneStr}, commute times, council tax and the trade-offs.`
-      : `What living in ${n.name} is actually like: ${rentFacts}`;
+      : opening
+        ? `${opening}. See rent estimates and transport trade-offs.`
+        : `What living in ${n.name} is actually like: ${rentFacts}`;
 
   return {
     title,
@@ -311,7 +326,7 @@ export default async function NeighbourhoodPage({ params }: Props) {
             <h1 className="mb-4 break-words text-3xl font-bold tracking-tight sm:text-4xl">
               Living in {n.name}
             </h1>
-            <p className="text-lg text-slate-300 max-w-2xl">{n.summary}</p>
+            <p className="text-lg text-slate-300 max-w-2xl">{LIVING_EXPERIMENT_OPENERS[slug] ?? n.summary}</p>
             <p className="mt-4 text-sm text-slate-500 max-w-2xl">
               Rent and commute figures are decision-support estimates, not live
               property listings or guaranteed routes.{" "}
