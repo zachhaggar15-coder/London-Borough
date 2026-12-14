@@ -38,6 +38,10 @@ const SEARCH_INTENT_TITLES: Record<string, string> = {
   sutton: "Living in Sutton, London: Rail Commute, Rent & Area Guide",
   walthamstow: "Living in Walthamstow: Victoria Line, Rent & Local Trade-offs",
   shoreditch: "Is Shoreditch Expensive to Live In? Rent & Noise Trade-offs",
+  "islington": "Living in Islington: Angel vs Highbury, Rent & Transport",
+  "ealing": "Living in Ealing: Ealing Broadway, West Ealing & Renting",
+  "kensington": "Living in Kensington: High Street vs South Kensington & Rent",
+  "maida-vale": "Living in Maida Vale: Warwick Avenue, Bakerloo Line & Rent",
 
   archway: `Living in Archway: rent, Tube & area guide (${CONTENT_YEAR})`,
   // Search Console (Sept 2026): these pages rank on page one for "is X
@@ -61,6 +65,10 @@ const LIVING_ANSWERS: Partial<Record<string, string>> = {
 };
 
 const LIVING_EXPERIMENT_OPENERS: Partial<Record<string, string>> = {
+  "islington": "Choose between Angel for the Northern line and Highbury & Islington for the Victoria line. Compare the walk from each flat and visit at the time you’d normally come home; Upper Street is busier at night than the residential streets off it.",
+  "ealing": "Check whether the flat is actually closer to Ealing Broadway or West Ealing. Both have Elizabeth line service, but Ealing Broadway also has the Central and District lines. Compare the walking leg and check which trains stop at your station at commute time.",
+  "kensington": "Compare High Street Kensington with South Kensington before choosing a flat. Both have District and Circle line service, but South Kensington adds the Piccadilly line. Try the walk to the station you’d use most and compare like-for-like rent estimates.",
+  "maida-vale": "Compare the walk to Maida Vale and Warwick Avenue when shortlisting a flat. Both stations are on the Bakerloo line, so the better choice depends on your address. Check how often you’d use Little Venice or Paddington Recreation Ground as well as the station.",
   bermondsey: "Shortlist Bermondsey if you want the Jubilee line or a walk to London Bridge. Compare addresses near Bermondsey station with those closer to London Bridge: the best option depends on your actual walk, what you can rent and how often you need larger green spaces.",
   fulham: "Shortlist Fulham if a District line commute and access to the Thames matter to you. Check the walk from each listing to Fulham Broadway and whether your normal journey needs a change before comparing rent and bills.",
   sutton: "Shortlist Sutton if a National Rail commute from Zone 5 works at your usual travel times. Check the station walk and last train you could realistically catch, then compare the total rent and travel cost with a nearer option.",

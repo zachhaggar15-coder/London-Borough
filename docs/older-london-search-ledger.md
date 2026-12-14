@@ -9,12 +9,12 @@ Google Search Console Web, 15 Nov–12 Dec 2026. Impressions / mean position (no
 | /neighbourhoods/sutton |482|27.2|Batch: point readers to the actual National Rail commute and last-mile check|
 | /neighbourhoods/walthamstow |479|22.8|Batch: direct Victoria line, street choice and Leyton comparison|
 | /guides/london-tube-zones-explained |340|22.9|Separate draft #11: explain zones first and replace stale assumptions with official TfL tools|
-| /neighbourhoods/islington |340|45.7|Next: living-guide intent; distinguish Angel and Highbury journeys without inventing one average|
+| /neighbourhoods/islington |340|45.7|Second draft: station-by-station renter opener and title; preserve canonical and existing estimates|
 | /neighbourhoods/shoreditch |336|24.3|Batch: preserve cost intent, lead with dated model and nightlife trade-off|
-| /neighbourhoods/ealing |309|37.5|Next: distinguish Ealing Broadway from other Ealing station catchments|
+| /neighbourhoods/ealing |309|37.5|Second draft: station-by-station renter opener and title; preserve canonical and existing estimates|
 | /neighbourhoods/wood-green |283|21.7|Holdout: already received separate dated provenance and route example|
-| /neighbourhoods/kensington |282|41.2|Next: split local station and walk trade-offs; do not treat all Kensington as alike|
-| /neighbourhoods/maida-vale |279|51.5|Next: serve clear living-guide intent and distinguish immediate station choices|
+| /neighbourhoods/kensington |282|41.2|Second draft: station-by-station renter opener and title; preserve canonical and existing estimates|
+| /neighbourhoods/maida-vale |279|51.5|Second draft: station-by-station renter opener and title; preserve canonical and existing estimates|
 | /neighbourhoods/borough |273|25.3|Next: check query ambiguity (Borough neighbourhood vs borough-level searches)|
 | /boroughs/bexley |273|26.7|Next: borough-wide vs station-specific transport examples|
 | /neighbourhoods/leyton |271|22.4|Holdout: sister area for Walthamstow; review after clean comparison window|
@@ -41,3 +41,7 @@ Google Search Console Web, 15 Nov–12 Dec 2026. Impressions / mean position (no
 | /guides/moving-to-london-checklist |24|40.0|Holdout: unchanged sister guide during Tube zones pilot; low volume|
 | /neighbourhoods/bayswater |19|26.9|Next: route/use-case distinction, low-volume baseline|
 | /lifestyle/balanced |17|34.9|Next: define what balanced means with existing data and rubric, low volume|
+
+## Second renter cohort (14 Dec 2026)
+
+Islington, Ealing, Kensington and Maida Vale predate Nov 30. Publish only after approval and preview checks. The dated page-level Search Console baseline above is not a claim about any individual query. Verify station services against the [TfL Tube and rail map](https://tfl.gov.uk/maps/track/tube) and [Elizabeth line route](https://tfl.gov.uk/elizabeth-line/route/elizabeth/). Leave Wood Green and Leyton unchanged for directional comparison; evaluate the same four URLs only after recrawl and 28 complete days.
