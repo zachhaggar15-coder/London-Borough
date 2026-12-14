@@ -42,13 +42,19 @@ const SEARCH_INTENT_TITLES: Record<string, string> = {
   putney: `Is Putney posh? Living in Putney: rent & area guide (${CONTENT_YEAR})`,
   richmond: `Is Richmond posh? Living in Richmond: rent & area guide (${CONTENT_YEAR})`,
   tooting: `Is Tooting posh? Living in Tooting: rent & area guide (${CONTENT_YEAR})`,
-  hammersmith: `Is Hammersmith expensive? Rent, transport & area guide (${CONTENT_YEAR})`,
+  kilburn: "Living in Kilburn, London: Rent & Jubilee Line Commute",
+  hammersmith: "Living in Hammersmith: Rent, Tube Lines & Riverside",
   shoreditch: `Is Shoreditch expensive? Rent, transport & area guide (${CONTENT_YEAR})`,
 };
 
 // Pages whose title asks "is X expensive?": the description leads with the
 // answer instead of the generic summary.
-const EXPENSIVE_INTENT = new Set(["hammersmith", "shoreditch"]);
+const EXPENSIVE_INTENT = new Set(["shoreditch"]);
+
+const LIVING_ANSWERS: Partial<Record<string, string>> = {
+  kilburn: "Shortlist Kilburn if you want a Zone 2 Jubilee line commute and are happy living near a busy high street. Check the walk to Kilburn station and visit your exact street at the times you’ll be home.",
+  hammersmith: "Shortlist Hammersmith if a choice of Tube lines and Thames Path walks matter more to you than a quiet town centre. Check which Hammersmith station you’ll use: the District and Piccadilly lines use a separate station from the Circle and Hammersmith & City lines.",
+};
 
 export const dynamicParams = false;
 
@@ -72,11 +78,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const rentFacts = `one-bed rent around £${n.rent.oneBedMedianGbp.toLocaleString()}/month, ${zoneStr}, commute times, council tax and the trade-offs.`;
   const { oneBed: londonMedianOneBed } = londonRentMedians();
   const rentVsMedian = n.rent.oneBedMedianGbp - londonMedianOneBed;
-  const description = POSH_ANSWERS[slug]
+  const description = LIVING_ANSWERS[slug] ?? (POSH_ANSWERS[slug]
     ? `${POSH_ANSWERS[slug].short} Plus ${rentFacts}`
     : EXPENSIVE_INTENT.has(slug)
       ? `${rentVsMedian > 0 ? "Yes" : "Not especially"}: a one-bed in ${n.name} averages £${n.rent.oneBedMedianGbp.toLocaleString()}/month, £${Math.abs(rentVsMedian).toLocaleString()} ${rentVsMedian > 0 ? "above" : "below"} the London median. Plus ${zoneStr}, commute times, council tax and the trade-offs.`
-      : `What living in ${n.name} is actually like: ${rentFacts}`;
+      : `What living in ${n.name} is actually like: ${rentFacts}`);
 
   return {
     title,
@@ -311,7 +317,7 @@ export default async function NeighbourhoodPage({ params }: Props) {
             <h1 className="mb-4 break-words text-3xl font-bold tracking-tight sm:text-4xl">
               Living in {n.name}
             </h1>
-            <p className="text-lg text-slate-300 max-w-2xl">{n.summary}</p>
+            <p className="text-lg text-slate-300 max-w-2xl">{LIVING_ANSWERS[slug] ?? n.summary}</p>
             <p className="mt-4 text-sm text-slate-500 max-w-2xl">
               Rent and commute figures are decision-support estimates, not live
               property listings or guaranteed routes.{" "}
